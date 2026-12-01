@@ -1,10 +1,10 @@
 # Claude.ai Skill Backups
 
-Version 1.2, owner Rock Lambros. coffee-peer-voice snapshot taken November 6, 2026. anti-ai-slop refreshed and clean-user-facing-text added November 10, 2026.
+Version 1.3, owner Rock Lambros. coffee-peer-voice snapshot taken November 6, 2026. anti-ai-slop refreshed and clean-user-facing-text added November 10, 2026. anti-ai-slop and coffee-peer-voice refreshed December 1, 2026.
 
-This folder holds copies of three skills from Rock's claude.ai account: `anti-ai-slop` (SKILL.md 1.12, slop_lint 1.7.0, slop_pass 1.0.0), `clean-user-facing-text` (no version field on the account, includes the November 10 paired-mode paragraph), and `coffee-peer-voice` (1.18). The copies are a backup. They are not part of the RCS catalog, they skip the Layer-3 contract on purpose, and the install loop in the root README never links them, because it only reads `skills/*/*/`. CI ignores them too, since every workflow filters on `skills/**`.
+This folder holds copies of three skills from Rock's claude.ai account: `anti-ai-slop` (SKILL.md 1.18, slop_lint 1.10.0, slop_pass 1.0.0), `clean-user-facing-text` (no version field on the account, includes the November 10 paired-mode paragraph), and `coffee-peer-voice` (1.22). These builds read and write the Voice Corrections Register in Notion. The connector-free builds sit next door in `../portable-skills/`. The copies are a backup. They are not part of the RCS catalog, they skip the Layer-3 contract on purpose, and the install loop in the root README never links them, because it only reads `skills/*/*/`. CI ignores them too, since every workflow filters on `skills/**`.
 
-coffee-peer-voice and clean-user-facing-text are byte-exact copies of the account, apart from the upstream LICENSE described below. anti-ai-slop 1.12 was built on November 10 from the live 1.11 files plus the 1.12 changes, and Rock uploaded it to the account the same day as anti-ai-slop-1.12.zip.
+All three are byte-exact copies of the account, apart from the upstream LICENSE described below. On December 1, 2026 Rock uploaded anti-ai-slop 1.18 as anti-ai-slop.skill and saved the coffee-peer-voice 1.22 skill card. The copies here came from a session's synced skill folder after both changes showed up there, and they match the uploaded package byte for byte.
 
 `SHA256SUMS` lists the hash of every file in this folder. Run `shasum -a 256 -c SHA256SUMS` from this folder to confirm nothing has drifted since.
 
@@ -18,11 +18,11 @@ clean-user-facing-text is adapted from the skill of the same name in Guillaume M
 
 ## Version Fields
 
-The anti-ai-slop frontmatter reads `version: '1.12.0'`, matching its body. Through 1.11 it stayed at `1.9.0`, because the skill cards that shipped 1.10 and 1.11 changed the body and left the frontmatter alone. A card can't carry new files or frontmatter, so 1.12 ships as a folder upload.
+The anti-ai-slop frontmatter reads `version: '1.18.0'`, matching its body. Through 1.11 it stayed at `1.9.0`, because the skill cards that shipped 1.10 and 1.11 changed the body and left the frontmatter alone. A card can't carry new files or frontmatter, so any release that changes a script ships as a package upload, as 1.12 and 1.18 did.
 
 ## Restoring a Skill
 
-Zip the skill's folder (for example `anti-ai-slop/`) and upload it to replace the skill on claude.ai. For coffee-peer-voice, put a copy of `voice-samples.md` back into `references/` first, because the skill reads it before every draft.
+Zip the skill's folder (for example `anti-ai-slop/`) from this folder, so the archive's top level is the folder itself, rename the archive to end in `.skill`, and upload it under Customize > Skills to replace the skill on claude.ai. As of December 1, 2026 the upload dialog takes only `.skill` and `.md` files. For coffee-peer-voice, put a copy of `voice-samples.md` back into `references/` first, because the skill reads it before every draft.
 
 ## Refreshing the Snapshot
 

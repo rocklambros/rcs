@@ -1,4 +1,4 @@
-"""Tests for slop_lint. Version 1.2.0, owner Rock Lambros.
+"""Tests for slop_lint. Version 1.4.0, owner Rock Lambros.
 
 Run from the skill folder: python3 -m pytest -q tests
 """
@@ -750,3 +750,197 @@ def test_one_agreement_opener_in_batch_passes() -> None:
 
 def test_agreement_repeat_is_social_only() -> None:
     assert "H-AGREE-REPEAT" not in rules(BATCH, lint.HARD, profile="email")
+
+
+# --- 1.8.0 plain words: H-JARGON-STACK and A-JARGON ------------------------
+# Register 2026-11-13 (LOPA, CapLite) and 2026-11-14 (R04 Dinosn).
+
+R04_ORIGINAL = (
+    "The trick only works because they sent a ZIP. A git clone doesn't copy "
+    ".git/config, so the hooksPath tucked into .git/objects/interrupt and the "
+    "clean filter on every file only arrive when you unpack someone's .git folder."
+)
+R04_ROCK_FIX = (
+    "This only works because they sent a ZIP instead of a GitHub link. Cloning a "
+    "repo doesn't bring its settings along, but unzipping one does, so the hidden "
+    "setting that runs their script whenever you type git status came with it."
+)
+
+
+@pytest.mark.parametrize("profile", ["social", "email", "blog", "formal"])
+def test_jargon_stack_fires_on_r04_original(profile: str) -> None:
+    assert "H-JARGON-STACK" in rules(R04_ORIGINAL, lint.HARD, profile=profile)
+
+
+@pytest.mark.parametrize("profile", ["social", "email", "blog", "formal"])
+def test_jargon_clean_on_rocks_fix(profile: str) -> None:
+    found = lint.lint(R04_ROCK_FIX, profile=profile)
+    assert not {f.rule for f in found} & {"H-JARGON-STACK", "A-JARGON"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The mitigation turns the daemon off (dbset process:dynamic_server off), and "
+        "/var/log/dynamicCli.log records every request.",
+        "OWASP ACS fires toolCallRequest before dispatch, and the --strict flag blocks it.",
+        "Run `op run` and check scan_results() before you merge.",
+    ],
+)
+def test_jargon_stack_fires_on_stacked_names(text: str) -> None:
+    assert "H-JARGON-STACK" in rules(text, lint.HARD, profile="social")
+
+
+def test_one_name_is_advisory_on_social() -> None:
+    text = "Pinning dist.integrity and refusing to launch on a hash change makes a swap fail loudly."
+    assert "A-JARGON" in rules(text, lint.ADVISORY, profile="social")
+    assert "H-JARGON-STACK" not in rules(text, lint.HARD, profile="social")
+
+
+def test_blog_needs_three_names_for_hard() -> None:
+    two = "The toolCallRequest event fires before the --strict check runs."
+    assert "H-JARGON-STACK" not in rules(two, lint.HARD, profile="blog")
+    assert "A-JARGON" in rules(two, lint.ADVISORY, profile="blog")
+
+
+@pytest.mark.parametrize("profile", ["technical", "casual"])
+def test_jargon_off_for_technical_and_casual(profile: str) -> None:
+    found = lint.lint(R04_ORIGINAL, profile=profile)
+    assert not {f.rule for f in found} & {"H-JARGON-STACK", "A-JARGON"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Rock's own published lines and prose habits. None may fire.
+        "Your .cursorrules and AGENTS.md files are instructions.",
+        "Start w/ rules files. Claude Code reads CLAUDE.md from the working directory at startup.",
+        "Most owner/operators don't even know VxWorks exists on their networks.",
+        "Those of us who've worked in ICS/OT see this 24/7 and/or worse.",
+        "@awscloud shipped the mcp-gateway-registry fix in 1.25.0 on June 27.",
+        "PHP2Shell got them in and CVE-2026-123039 got them root.",
+        "Read it at https://www.helpnetsecurity.com/2026/11/03/mcphantom-deprecated-mcp-servers today.",
+        "My iPhone and macOS laptop both run the same eBay app.",
+        "Check rockcyber.com for the paper.",
+    ],
+)
+def test_jargon_silent_on_prose(text: str) -> None:
+    found = lint.lint(text, profile="social")
+    assert not {f.rule for f in found} & {"H-JARGON-STACK", "A-JARGON"}
+
+
+def test_jargon_skips_code_fences_and_quotes() -> None:
+    text = (
+        "The fix is simple.\n\n```\ngit config core.hooksPath .git/objects/interrupt\n```\n\n"
+        'He wrote "set core.hooksPath to .git/objects/interrupt/" in the README.'
+    )
+    found = lint.lint(text, profile="social")
+    assert not {f.rule for f in found} & {"H-JARGON-STACK", "A-JARGON"}
+
+
+# ---------------------------------------------------------------------------
+# 1.9.0 flow rules. Voice Corrections Register, 2026-11-15, Blog 1.
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I've carried that test with me for years. Apply it to a model. What's the design specification?",
+        "Go look at the upgrade setting on your production Azure OpenAI deployments. What does it say?",
+        "Try it on a model. What's the design specification?",
+    ],
+)
+def test_order_question_is_hard_on_blog(text: str) -> None:
+    assert "H-ORDER-QUESTION" in rules(text, lint.HARD, profile="blog")
+
+
+def test_order_question_is_advisory_on_social() -> None:
+    text = "Go look at the upgrade setting. What does it say?"
+    assert "A-ORDER-QUESTION" in rules(text, lint.ADVISORY, profile="social")
+    assert "H-ORDER-QUESTION" not in rules(text, lint.HARD, profile="social")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "When you apply that test to an AI model, the very first question is the hard one. What's the design specification?",
+        "What does the upgrade setting say? Go look, because that setting decides whether Azure can swap your model.",
+        "How many rows would land on reuse today? Count them. That number is how much survives the swap.",
+    ],
+)
+def test_order_question_passes_when_linked(text: str) -> None:
+    found = rules(text, lint.HARD) | rules(text, lint.ADVISORY)
+    assert "H-ORDER-QUESTION" not in found and "A-ORDER-QUESTION" not in found
+
+
+def test_construction_label_is_hard() -> None:
+    text = "One example runs through the whole series, and it's a construction (nobody reported it as a breach)."
+    assert "H-LABEL-NOUN" in rules(text, lint.HARD)
+
+
+def test_construction_literal_passes() -> None:
+    text = "The site is a construction zone until March, and it is a construction loan."
+    assert "H-LABEL-NOUN" not in rules(text, lint.HARD)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The enforcer checks the same parsed request the executor sends.",
+        "Model B inherits none of it unless you can argue the transfer.",
+        "Keep the tool request schema the same.",
+    ],
+)
+def test_label_noun_advisory(text: str) -> None:
+    assert "A-LABEL-NOUN" in rules(text, lint.ADVISORY)
+
+
+def test_pronoun_reach_tail() -> None:
+    text = (
+        "Xu and Wu report that none of the 457 reliable changes they found could be spotted "
+        "from a single run. I wouldn't sign without it."
+    )
+    assert "A-PRONOUN-REACH" in rules(text, lint.ADVISORY)
+
+
+def test_pronoun_reach_open() -> None:
+    text = "If nobody ever set it, it won't even show up in the deployment's properties."
+    assert "A-PRONOUN-REACH" in rules(text, lint.ADVISORY)
+
+
+def test_pronoun_reach_passes_when_named() -> None:
+    text = (
+        "Xu and Wu report that none of the 457 reliable changes could be spotted from a single run, "
+        "so I wouldn't sign off on a swap without repeat runs."
+    )
+    assert "A-PRONOUN-REACH" not in rules(text, lint.ADVISORY)
+
+
+def test_tacked_caveat_fires_and_clears() -> None:
+    bad = "It never looked where the two models differ. None of this measures how often attacks happen."
+    good = "It never looked where the two models differ. The example doesn't measure how often attacks happen, either."
+    assert "A-TACKED-CAVEAT" in rules(bad, lint.ADVISORY)
+    assert "A-TACKED-CAVEAT" not in rules(good, lint.ADVISORY)
+
+
+def test_cold_term_fires_and_clears() -> None:
+    bad = (
+        "Write down which promises a swap puts back in play.\n\n"
+        "A pin proves less than people want it to. It names the version and nothing else."
+    )
+    good = (
+        "Pinning an exact version is the usual answer to this.\n\n"
+        "A pin proves less than people want it to. It names the version and nothing else."
+    )
+    assert "A-COLD-TERM" in rules(bad, lint.ADVISORY)
+    assert "A-COLD-TERM" not in rules(good, lint.ADVISORY)
+
+
+def test_world_frame_advisory() -> None:
+    assert "A-WORLD-FRAME" in rules("That is core resiliency in this new AI-driven world.", lint.ADVISORY)
+
+
+@pytest.mark.parametrize("profile", ["technical", "casual"])
+def test_flow_rules_off_for_technical_and_casual(profile: str) -> None:
+    text = "Apply it to a model. What's the design specification? It's a construction."
+    found = {f.rule for f in lint.lint(text, profile=profile)}
+    assert not found & {"H-ORDER-QUESTION", "A-ORDER-QUESTION", "H-LABEL-NOUN"}

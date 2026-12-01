@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """slop_lint: deterministic check for the mechanical AI writing tells.
 
-Version: 1.6.0
+Version: 1.10.0
 Owner: Rock Lambros
 Home: anti-ai-slop/scripts/slop_lint.py
 Rules sourced from: anti-ai-slop v1.2, v1.6, v1.8, and v1.9, coffee-peer-voice
@@ -10,6 +10,78 @@ v1.7, v1.14, and v1.17, the Voice Corrections Register (H-PRAISE-LABEL,
 (Madler, arXiv:2609.15369v3, release package github.com/pulse-energy-eu/
 slopshape at commit fae4c38), and the "Writing Rules: How to Avoid
 AI-Generated Patterns" doc reviewed 2026-09-20
+
+What 1.10.0 adds. The November 30, 2026 register restructure promoted every
+lintable pattern from the entries of November 16 to 30 that 1.9.0 missed.
+Each rule below names its entry, and each ships with that entry's drafted
+span as a fixture that must fire and Rock's own text as one that must not.
+    H-PERF-HEDGE      Now also "weigh my take" (2026-11-27, Issue 64).
+    A-SELF-SUPERLATIVE "The part I'm proudest of" (2026-10-24, twice). The
+                      maximal form, "couldn't be prouder," was already HARD
+                      under H-PRAISE-LABEL.
+    A-ADMITS          "The briefing admits" (2026-11-27). A document stating
+                      its own caveat is not a confession.
+    H-BARE-REF        "issue #318," "PR #22," or "§10.1" with no title in
+                      parentheses at first mention (2026-11-10, three
+                      entries). HARD on email and formal, A-BARE-REF elsewhere.
+    A-COLD-OPEN       The first sentence of a piece points at something no
+                      earlier word introduced: "One of these two sends,"
+                      "this week's AI-assisted ransomware gang" (2026-11-22,
+                      2026-11-30).
+    --comment         LinkedIn and X comments: A-COMMENT-LENGTH over 800
+                      characters, H-COMMENT-CAP over LinkedIn's 1,250, and
+                      A-PARA-CHARS for three or more paragraphs that look the
+                      same size on screen (2026-11-09 twice, 2026-11-18). The
+                      800 line sits above Rock's own posted 727-character
+                      comment of 2026-11-18 and below the 1,130 and 1,285
+                      character drafts he flagged.
+    --require TERM    The first sentence must carry TERM (H-BRIEF-REQUIRE),
+    --forbid TERM     and the draft must not carry TERM (H-BRIEF-FORBID). A
+                      brief's "name the vertical" and "keep the board out"
+                      become checks (2026-11-16, four entries, 2026-11-02,
+                      2026-11-06). Both are HARD because the brief set them.
+    --register        Reads a fetched Voice Corrections Register page instead
+                      of a draft and checks the page's own rules: at most 15
+                      open entries, every field present, the fix labeled by
+                      who wrote it, a Lesson of two sentences at most, and no
+                      session narrative. This is the enforcement the 1.0
+                      register's "keep the newest 40" rule never had, which is
+                      how the page reached 185 entries and 231,080 characters.
+Not built, on purpose: "per @handle" in replies, because Rock kept "per
+@step_security" in his own reply of 2026-11-13, and "full disclosure," which
+no register entry used.
+
+What 1.9.0 adds. Flow rules, from the Voice Corrections Register entries of
+2026-11-15 on Blog 1 ("What Security Evidence Survives a Model Swap?"). 1.8.0
+returned HARD 0 on the draft while the owner flagged "it's a construction,"
+an order followed by a bare question ("Apply it to a model. What's the design
+specification?"), and fifteen more places where the reader had to supply the
+link between two sentences. The new checks:
+    H-ORDER-QUESTION  An order followed by a short bare question with no link
+                      word. HARD on blog and formal, ADVISORY elsewhere.
+    H-LABEL-NOUN      "it's a construction": a category word standing in for
+                      the thing (made up example). HARD.
+    A-LABEL-NOUN      Working labels from the drafter's notes in public prose
+                      (the executor, the enforcer, argue the transfer, the
+                      schema). ADVISORY, because each has a literal use.
+    A-PRONOUN-REACH   A short paragraph-final "without it" after a long
+                      sentence, or a paragraph that opens on a conditional
+                      "it" with nothing in its own paragraph to point at.
+    A-TACKED-CAVEAT   A paragraph-final "None of this measures..." caveat with
+                      no link word tying it to the claim it limits.
+    A-COLD-TERM       A paragraph that opens "A pin proves..." on a noun the
+                      paragraph before it never mentioned.
+    A-WORLD-FRAME     "in this new AI-driven world" and its kin.
+Each is a proxy. A flag is a prompt to state the link, never a score.
+
+What 1.8.0 adds. H-JARGON-STACK (HARD) and A-JARGON (ADVISORY), from three
+Voice Corrections Register entries in two days (LOPA and CapLite 2026-11-13,
+R04 Dinosn 2026-11-14) where a draft carried a source's file paths, config
+keys, and internal names into a post or reply without saying what they do.
+1.7.0 returned HARD 0 on all three. The check counts code identifiers per
+sentence. Terms of art in ordinary words ("utility," "trip") stay a reader's
+job, because a regex that tried would fire on plain English. It replaces the
+/tmp/slop_plain.py companion that anti-ai-slop 1.14 shipped inside SKILL.md.
 
 What 1.6.0 adds, and where each piece comes from.
     Register rules  Every register pattern that a regex can see and that 1.5.0
@@ -82,7 +154,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass
 from typing import Final
 
-VERSION: Final = "1.7.0"
+VERSION: Final = "1.10.0"
 OWNER: Final = "Rock Lambros"
 MAX_BYTES: Final = 2_000_000
 DISABLE_ENV: Final = "SLOP_LINT_DISABLE"
@@ -725,8 +797,46 @@ RULES: Final[tuple[Rule, ...]] = (
             r"|\bso I'm (?:biased|partial)\b|\bI'm (?:biased|partial),? but\b"
             r"|\bdiscount (?:my|this|the) (?:enthusiasm|bias|take|opinion)\b"
             r"|\bgrain of salt\b|\bhype it anyway\b"
+            # 1.10.0, register 2026-11-27 (Weekly Musings Issue 64): "I
+            # contributed to this briefing, so weigh my take with that in
+            # mind." Rock: "why do you always fucking hedge when I'm
+            # involved?" State the contribution as a fact that carries weight.
+            r"|\bweigh my (?:take|view|opinion|enthusiasm|bias|read)\b"
         ),
         "Performative hedge. State the backing or the uncertainty plainly.",
+    ),
+    # 1.10.0, register 2026-10-24 (CxBOM launch issue, twice): "The part I'm
+    # proudest of is the attack table" and "The thing I'm proudest of is a
+    # table." Rock: "a fucking table is the thing I'm proudest of?" A
+    # superlative picks his proudest thing for him, and the skill picked
+    # wrong. ADVISORY, because the line is fine when Rock named the thing.
+    Rule(
+        "A-SELF-SUPERLATIVE",
+        ADVISORY,
+        _rx(
+            r"\b(?:the )?(?:part|thing|piece|feature|bit|one|work) (?:I'm|I am|we're|we are)"
+            r" (?:proudest|most proud) of\b"
+            r"|\bwhat (?:I'm|I am|we're|we are) (?:proudest|most proud) of\b"
+        ),
+        "Superlative pride picks Rock's proudest thing for him. Keep it only if he named it. "
+        "Plain pride ('I'm proud of what we built') carries without the superlative.",
+        profiles=("blog", "social", "email", "formal"),
+    ),
+    # 1.10.0, register 2026-11-27 (Issue 64): "The briefing admits the fix
+    # carries a cost." A document that states its own limit is being honest,
+    # and when Rock helped write it the verb frames his work as confessing.
+    Rule(
+        "A-ADMITS",
+        ADVISORY,
+        _rx(
+            r"\b(?:the|this|our|their|its|that|his|her) (?:briefing|report|paper|study|spec"
+            r"|specification|standard|guide|guidance|document|draft|framework|preprint"
+            r"|whitepaper|white paper|analysis|post|blog|model card|README|RFC)"
+            r" (?:openly |quietly |even |also |candidly |itself )?(?:admits|concedes|confesses)\b"
+        ),
+        "A document 'admits' its own caveat. Say what it states ('the briefing puts a number "
+        "on it'). When Rock helped write it, the caveat is part of the work.",
+        profiles=("blog", "social", "email", "formal"),
     ),
     # Register 2026-10-13 ("On your CFO question,") and 2026-10-23 ("On
     # breaking in, I'm not budging."), promoted on Rock's instruction: flag
@@ -1285,14 +1395,14 @@ def mask(text: str, include_quotes: bool) -> str:
     on them.
     """
     masked = LIST_SEPARATOR_DASH.sub(lambda m: m.group(1) + " ", text.translate(CURLY_TO_STRAIGHT))
-    masked = re.sub(r"^(```|~~~).*?^\1[^\n]*$", _blank, masked, flags=re.M | re.S)
+    masked = re.sub(r"^(```|~~~).*?^\1[^\n]*$", _blank, masked, flags=re.MULTILINE | re.DOTALL)
     masked = re.sub(r"`[^`\n]{1,200}`", _blank, masked)
     masked = re.sub(r"https?://\S+", _blank, masked)
     masked = re.sub(r"&#?\w{1,10};", _blank, masked)
-    masked = re.sub(r"^\|[-:| ]+\|[ \t]*$", _blank, masked, flags=re.M)
+    masked = re.sub(r"^\|[-:| ]+\|[ \t]*$", _blank, masked, flags=re.MULTILINE)
     masked = OPEN_ASK_RX.sub(_blank, masked)
     if not include_quotes:
-        masked = re.sub(r"^[ \t]*>[^\n]*$", _blank, masked, flags=re.M)
+        masked = re.sub(r"^[ \t]*>[^\n]*$", _blank, masked, flags=re.MULTILINE)
         masked = re.sub('"[^"\\n]{1,300}"|\u201c[^\u201d\\n]{1,300}\u201d', _blank, masked)
     return masked
 
@@ -1755,18 +1865,10 @@ SYNONYM_GROUPS: Final = (
 # common English word in caps, or a caps word next to another, never counts.
 ACRONYM_RX: Final = re.compile(r"\b[A-Z][A-Za-z]{0,1}[A-Z]{1,4}s?\b")
 ACRONYM_ALLOW: Final = frozenset(
-    "AI ML LLM LLMs GPT CEO CFO CTO CIO CISO CISOs COO CPO CRO VP SVP EVP US UK EU"
-    " API APIs URL URLs PDF PDFs IT OT OK PR PRs FAQ HR SaaS AWS NSA CISA FBI NIST"
-    " ISO OWASP RSA RSAC SOC SOCs CVE CVEs MFA VPN DNS SQL HTTP HTTPS SDK CLI GPU"
-    " CPU RAM USB TV DM DMs AM PM ET PT MT UTC Q1 Q2 Q3 Q4 FY TLDR TL DR BS FUD"
-    " SLA SLAs MBA".split()
+    ["AI", "ML", "LLM", "LLMs", "GPT", "CEO", "CFO", "CTO", "CIO", "CISO", "CISOs", "COO", "CPO", "CRO", "VP", "SVP", "EVP", "US", "UK", "EU", "API", "APIs", "URL", "URLs", "PDF", "PDFs", "IT", "OT", "OK", "PR", "PRs", "FAQ", "HR", "SaaS", "AWS", "NSA", "CISA", "FBI", "NIST", "ISO", "OWASP", "RSA", "RSAC", "SOC", "SOCs", "CVE", "CVEs", "MFA", "VPN", "DNS", "SQL", "HTTP", "HTTPS", "SDK", "CLI", "GPU", "CPU", "RAM", "USB", "TV", "DM", "DMs", "AM", "PM", "ET", "PT", "MT", "UTC", "Q1", "Q2", "Q3", "Q4", "FY", "TLDR", "TL", "DR", "BS", "FUD", "SLA", "SLAs", "MBA"]
 )
 CAPS_WORDS: Final = frozenset(
-    "IS BE IN ON AT TO DO NO SO OR WE ME MY THE AND BUT NOT ALL ANY YOU OUR ONE TWO"
-    " NOW NEW BIG BAD WHY HOW WHO YES WOW OMG HARD DONE LAST THAT THIS THEY WILL"
-    " MUST NEVER EVER ONLY VERY MORE MOST STOP WAIT WHAT WHEN SWEET SHORT FIRST"
-    " AFTER CLOUD REAL TRUE HELL DAMN HYPE SLOP FREE STILL EVERY BEFORE SAME"
-    " ITS HIS HER ARE WAS HAS HAD CAN DID GOT GET OUT OFF UP".split()
+    ["IS", "BE", "IN", "ON", "AT", "TO", "DO", "NO", "SO", "OR", "WE", "ME", "MY", "THE", "AND", "BUT", "NOT", "ALL", "ANY", "YOU", "OUR", "ONE", "TWO", "NOW", "NEW", "BIG", "BAD", "WHY", "HOW", "WHO", "YES", "WOW", "OMG", "HARD", "DONE", "LAST", "THAT", "THIS", "THEY", "WILL", "MUST", "NEVER", "EVER", "ONLY", "VERY", "MORE", "MOST", "STOP", "WAIT", "WHAT", "WHEN", "SWEET", "SHORT", "FIRST", "AFTER", "CLOUD", "REAL", "TRUE", "HELL", "DAMN", "HYPE", "SLOP", "FREE", "STILL", "EVERY", "BEFORE", "SAME", "ITS", "HIS", "HER", "ARE", "WAS", "HAS", "HAD", "CAN", "DID", "GOT", "GET", "OUT", "OFF", "UP"]
 )
 DATE_RX: Final = re.compile(
     r"\b(?:19|20)\d{2}s?\b|\b(?:January|February|March|April|June|July|August"
@@ -1808,11 +1910,7 @@ MODERN_TERMS_RX: Final = _rx(
     r"|ai-driven|intelligent|real-time|cloud-native|agile|the new way)\b"
 )
 STOPWORDS: Final = frozenset(
-    "this that with from have they them their there what when where which while"
-    " your yours about into over under than then also just only more most some"
-    " such very will would could should because been being were does doing done"
-    " each every other these those here every after before again still even much"
-    " many like make made want need know think really thing things".split()
+    ["this", "that", "with", "from", "have", "they", "them", "their", "there", "what", "when", "where", "which", "while", "your", "yours", "about", "into", "over", "under", "than", "then", "also", "just", "only", "more", "most", "some", "such", "very", "will", "would", "could", "should", "because", "been", "being", "were", "does", "doing", "done", "each", "every", "other", "these", "those", "here", "every", "after", "before", "again", "still", "even", "much", "many", "like", "make", "made", "want", "need", "know", "think", "really", "thing", "things"]
 )
 
 
@@ -2181,6 +2279,549 @@ SHAPE_FAMILIES: Final = {
 }
 
 
+# --- 1.8.0 plain words ------------------------------------------------------
+# Code identifiers a reader has to decode. Per-sentence count thresholds by
+# profile: (advisory at, HARD at). technical and casual are off: docs are
+# where these names belong, and casual audits someone else's chat.
+JARGON_LIMITS: Final[dict[str, tuple[int, int]]] = {
+    "social": (1, 2),
+    "email": (1, 2),
+    "blog": (1, 3),
+    "formal": (1, 3),
+}
+# Masked before matching: links, bare domains, @handles, CVE/GHSA/EUVD ids,
+# version numbers. Each is a name a reader already parses.
+JARGON_MASK_RX: Final = re.compile(
+    r"https?://\S{1,300}"
+    r"|\b(?:www\.)?[a-z0-9-]{1,63}\.(?:com|org|net|io|ai|dev|gov|edu|co|me|us|uk|eu|app)"
+    r"(?:/\S{0,200})?\b"
+    r"|@[A-Za-z0-9_]{1,15}"
+    r"|\b(?:CVE|GHSA|EUVD)-[\w-]{1,40}"
+    r"|\bv?\d{1,6}(?:\.\d{1,6}){1,4}\b"
+)
+# Brand names in camelCase that read as words. Add a name when a finding
+# misfires on it; never remove the check.
+JARGON_CAMEL_ALLOW: Final = frozenset(
+    {"iPhone", "iPad", "iOS", "iCloud", "eBay", "macOS", "watchOS", "tvOS", "iMessage",
+     "eMudhra", "pfSense", "openSUSE", "phpMyAdmin", "gRPC", "iframe", "eSIM"}
+)
+# Rule files Rock names as the subject of his own posts ("Your .cursorrules
+# and AGENTS.md files are instructions," published 2026-11-12).
+JARGON_KNOWN_FILES: Final = frozenset(
+    {"agents.md", "claude.md", ".cursorrules", "cursorrules", ".env", "readme", "readme.md",
+     "security.md", ".gitignore", "package.json", "dockerfile", ".git", "git"}
+)
+# Slash pairs that are prose: "w/", "ICS/OT", "and/or", "24/7".
+JARGON_SLASH_PROSE_RX: Final = re.compile(
+    r"^(?:w|and|or|either|[A-Z0-9&]{1,6})/(?:o|or|and|[A-Z0-9&]{1,6})$"
+)
+JARGON_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
+    ("backticked code", re.compile(r"`[^`\n]{1,80}`")),
+    ("CLI flag", re.compile(r"(?<![\w-])--[a-z][a-z0-9-]{1,40}\b")),
+    ("function call", re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{1,40}\(\)")),
+    ("path", re.compile(r"(?<![\w@])(?:~|\.{1,2})?/?(?:[\w.-]{1,60}/){1,8}[\w.-]{1,60}")),
+    ("file name", re.compile(
+        r"(?<![\w@/])\.?[A-Za-z][\w-]{0,40}"
+        r"\.(?:md|json|ya?ml|toml|py|js|ts|sh|cfg|conf|ini|env|log|lock|txt|xml|zip|tar|gz)\b"
+        r"|(?<![\w@/.])\.[a-z][a-z0-9_-]{1,40}\b")),
+    ("config key", re.compile(
+        r"(?<![\w@/.])[a-z][a-z0-9]{1,30}(?:\.[a-z][A-Za-z0-9]{1,30}){1,4}(?![\w/])")),
+    ("snake_case", re.compile(r"(?<![\w@])[a-z][a-z0-9]{0,30}(?:_[a-z0-9]{1,30}){1,6}\b")),
+    ("camelCase", re.compile(r"(?<![\w@])[a-z]{1,20}(?:[A-Z][a-z0-9]{1,20}){1,6}\b")),
+)
+JARGON_SPLIT_RX: Final = re.compile(r"(?<=[.!?])[\"')\]]?\s{1,10}(?=[\"'(\[]?[A-Z0-9@])")
+
+
+def _jargon_ids(sentence: str) -> list[str]:
+    """Identifiers in one sentence, longest match first, overlaps dropped."""
+    hits: list[tuple[int, int, str]] = []
+    for kind, rx in JARGON_PATTERNS:
+        for m in rx.finditer(sentence):
+            span = m.group(0).rstrip(".,;:!?")
+            if len(span) < 3 or span.lower() in JARGON_KNOWN_FILES:
+                continue
+            if kind == "path" and (
+                "/" not in span
+                or span.isupper()
+                or JARGON_SLASH_PROSE_RX.match(span)
+                or re.fullmatch(r"[\d/]+", span)
+                or (span.count("/") == 1 and "." not in span and not span.startswith(("~", "/")))
+            ):
+                continue  # prose slash words ("owner/operators"), acronym pairs, dates, ratios
+            if kind == "camelCase" and span in JARGON_CAMEL_ALLOW:
+                continue
+            hits.append((m.start(), m.end(), span))
+    hits.sort(key=lambda h: (h[0], -(h[1] - h[0])))
+    kept: list[str] = []
+    last_end = -1
+    for start, end, span in hits:
+        if start >= last_end:
+            kept.append(span)
+            last_end = end
+    return kept
+
+
+def check_jargon(original: str, profile: str, include_quotes: bool) -> list[Finding]:
+    """H-JARGON-STACK and A-JARGON: code names the reader has to decode.
+
+    Reads the original text, not mask(), because mask() blanks backticked
+    code, which is one of the things this check exists to see. Code fences,
+    indented code, and (unless include_quotes) quoted material are skipped.
+    """
+    limits = JARGON_LIMITS.get(profile)
+    if limits is None:
+        return []
+    advisory_at, hard_at = limits
+    text = original.translate(CURLY_TO_STRAIGHT)
+    text = re.sub(r"^(```|~~~).*?^\1[^\n]*$", _blank, text, flags=re.MULTILINE | re.DOTALL)
+    if not include_quotes:
+        text = re.sub(r"^[ \t]*>[^\n]*$", _blank, text, flags=re.MULTILINE)
+        text = re.sub('"[^"\\n]{1,300}"', _blank, text)
+    text = JARGON_MASK_RX.sub(_blank, text)
+    found: list[Finding] = []
+    for line_no, line in enumerate(text.splitlines(), start=1):
+        if line.startswith(("    ", "\t")):
+            continue
+        for sentence in JARGON_SPLIT_RX.split(line):
+            ids = _jargon_ids(sentence)
+            if len(ids) < advisory_at:
+                continue
+            span = ", ".join(ids)
+            if len(ids) >= hard_at:
+                found.append(Finding(
+                    "H-JARGON-STACK", HARD, line_no, span,
+                    "Code names stacked in one sentence. Say what the mechanism does to the "
+                    "reader in plain words and move the names to the source note.",
+                ))
+            else:
+                found.append(Finding(
+                    "A-JARGON", ADVISORY, line_no, span,
+                    "A code name the reader has to decode. Keep it only if the same sentence "
+                    "says in plain words what it does.",
+                ))
+    return found
+
+
+# ---------------------------------------------------------------------------
+# Flow rules (1.9.0). Voice Corrections Register, 2026-11-15, Blog 1. Each rule
+# looks for two sentences whose connection the reader has to supply. They read
+# mask() output, so quoted material and code never fire.
+FLOW_PROFILES: Final = ("blog", "social", "email", "formal")
+FLOW_ORDER_HARD_PROFILES: Final = ("blog", "formal")
+FLOW_QUESTION_MAX_WORDS: Final = 8
+FLOW_ORDER_RX: Final = re.compile(
+    r"^(?:Now |Then |Just )?(?:Apply|Try|Go|Look|Pull|Check|Ask|Run|Take|Think|Consider"
+    r"|Picture|Open|Read|Pick|Put|Compare|Test|Grab|Call|Walk|Start|Find|Hold|Point)\b"
+)
+FLOW_LINK_RX: Final = _rx(r"\b(?:because|so|when|if|since|then|which|why|before|after|until|unless)\b")
+LABEL_NOUN_HARD_RX: Final = _rx(r"\b(?:it's|it is|is|was) a construction(?=\s*[.,;:!?()]|\s*$)")
+LABEL_NOUN_RX: Final = _rx(
+    r"\bthe (?:executor|enforcer)\b|\b(?:argue|make) the transfer\b"
+    r"|\b(?:the|tool request) schema\b"
+)
+PRONOUN_TAIL_RX: Final = _rx(r"\b(?:without|with|about|on|for|of|from|after) (?:it|that|this)[.!]?$")
+PRONOUN_OPEN_RX: Final = re.compile(
+    r"^(?:If|When|Once|Unless|Until|Because|Since)\b[^,.]{0,40}?\bit\b(?!')", re.IGNORECASE
+)
+TACKED_CAVEAT_RX: Final = re.compile(
+    r"^(?:None of (?:this|that|it)|Nothing (?:here|in this)|This (?:doesn't|isn't|does not|is not)"
+    r"|That (?:doesn't|isn't|does not|is not)|It (?:doesn't|does not))\b[^.!?]{0,80}?"
+    r"\b(?:measure|prove|mean|estimate|show|tell|count)"
+)
+TACKED_LINK_RX: Final = _rx(r"\b(?:either|too|though|but|because|so)\b")
+COLD_TERM_RX: Final = re.compile(
+    r"^(?:A|An) ([a-z]{3,20}) (?:\w+ ){0,2}?(?:proves|means|is|does|works|tells)\b"
+)
+COLD_TERM_MAX_WORDS: Final = 10
+WORLD_FRAME_RX: Final = _rx(
+    r"\bin (?:this|today's|the|our|a) (?:brave )?new (?:[\w-]{1,20} )?world\b"
+    r"|\bin today's [\w-]{1,20} world\b"
+)
+
+
+def check_flow(masked: str, profile: str) -> list[Finding]:
+    """Flow rules: sentences whose link to the sentence before them is missing."""
+    if profile not in FLOW_PROFILES:
+        return []
+    found: list[Finding] = []
+    for m in LABEL_NOUN_HARD_RX.finditer(masked):
+        found.append(Finding(
+            "H-LABEL-NOUN", HARD, _line_of(masked, m.start()), _context(masked, m.start(), m.end()),
+            "A category word standing in for the thing. Name it by what it is "
+            "(a made up example). Register, 2026-11-15.",
+        ))
+    for m in LABEL_NOUN_RX.finditer(masked):
+        found.append(Finding(
+            "A-LABEL-NOUN", ADVISORY, _line_of(masked, m.start()), _context(masked, m.start(), m.end()),
+            "A working label from the drafter's notes. Say what the part does in plain "
+            "words, or keep it only if the same sentence says.",
+        ))
+    for m in WORLD_FRAME_RX.finditer(masked):
+        found.append(Finding(
+            "A-WORLD-FRAME", ADVISORY, _line_of(masked, m.start()), _context(masked, m.start(), m.end()),
+            "World framing. Name the date, the change, or the system instead.",
+        ))
+    previous_words: set[str] = set()
+    for line, sentences in _prose_paragraphs(masked):
+        counts = [_word_count(s) for s in sentences]
+        for i in range(len(sentences) - 1):
+            first, second = sentences[i], sentences[i + 1]
+            if (
+                FLOW_ORDER_RX.match(first)
+                and second.rstrip(" \"')").endswith("?")
+                and counts[i + 1] <= FLOW_QUESTION_MAX_WORDS
+                and not FLOW_LINK_RX.search(first + " " + second)
+            ):
+                severity = HARD if profile in FLOW_ORDER_HARD_PROFILES else ADVISORY
+                found.append(Finding(
+                    "H-ORDER-QUESTION" if severity == HARD else "A-ORDER-QUESTION",
+                    severity, line, f"{first} {second}",
+                    "An order, then a bare question, with no link between them. Say why the "
+                    "question follows, in the sentence that sets it up. Register, 2026-11-15.",
+                ))
+        if (
+            len(sentences) >= 2
+            and counts[-1] <= 7
+            and counts[-2] >= 12
+            and PRONOUN_TAIL_RX.search(sentences[-1].rstrip())
+        ):
+            found.append(Finding(
+                "A-PRONOUN-REACH", ADVISORY, line, sentences[-1],
+                "The pronoun reaches past the sentence before it. Name what it points to.",
+            ))
+        if PRONOUN_OPEN_RX.match(sentences[0]):
+            found.append(Finding(
+                "A-PRONOUN-REACH", ADVISORY, line, sentences[0][:120],
+                "The paragraph opens on 'it' with nothing in this paragraph to point at. "
+                "Name the thing.",
+            ))
+        if len(sentences) >= 2:
+            last = sentences[-1]
+            if TACKED_CAVEAT_RX.match(last) and not TACKED_LINK_RX.search(last):
+                found.append(Finding(
+                    "A-TACKED-CAVEAT", ADVISORY, line, last,
+                    "A caveat added at the end with no link. Tie it to the claim it limits "
+                    "(either, but, because).",
+                ))
+        cold = COLD_TERM_RX.match(sentences[0])
+        if cold and counts[0] <= COLD_TERM_MAX_WORDS and previous_words:
+            term = _stem(cold.group(1).lower())
+            # Prefix match in both directions, so "pin" counts as seen after "pinning".
+            if not any(w.startswith(term) or term.startswith(w) for w in previous_words if len(w) >= 3):
+                found.append(Finding(
+                    "A-COLD-TERM", ADVISORY, line, sentences[0],
+                    "The paragraph opens on a term the paragraph before never mentioned. "
+                    "Bridge from what came before.",
+                ))
+        previous_words = _content_words(" ".join(sentences))
+    return found
+
+
+# ---------------------------------------------------------------------------
+# 1.10.0 register promotions that need a position or a caller option.
+# ---------------------------------------------------------------------------
+BARE_REF_RX: Final = re.compile(
+    r"\b(?P<kind>[Ii]ssue|PR|[Pp]ull request)\s{0,1}#(?P<num>\d{1,6})\b"
+    r"|§\s{0,1}(?P<sec>\d{1,3}(?:\.\d{1,3}){0,4})"
+)
+BARE_REF_HARD_PROFILES: Final = ("email", "formal")
+BARE_REF_TITLE_RX: Final = re.compile(r"\s{0,2}\(")
+
+
+def check_bare_refs(masked: str, profile: str) -> list[Finding]:
+    """An issue, PR, or spec section number with no title at first mention.
+
+    Register 2026-11-10, three entries in one session: "where there is an
+    issue or a PR, you need to a) specify what it is and b) enumerate the name
+    in parentheses right after it because nobody has this shit memorized," and
+    then the same for "§10.1." Only the first mention of each number needs
+    the title, so "issue #32 (the 0.x version rule)" followed later by a bare
+    "issue #32" passes.
+    """
+    if profile == "casual":
+        return []
+    found: list[Finding] = []
+    seen: set[str] = set()
+    severity = HARD if profile in BARE_REF_HARD_PROFILES else ADVISORY
+    for m in BARE_REF_RX.finditer(masked):
+        if m.group("sec"):
+            key = "§" + m.group("sec")
+        else:
+            key = ("issue" if m.group("kind").lower() == "issue" else "PR") + m.group("num")
+        if key in seen:
+            continue
+        seen.add(key)
+        if BARE_REF_TITLE_RX.match(masked, m.end()):
+            continue
+        found.append(Finding(
+            "H-BARE-REF" if severity == HARD else "A-BARE-REF",
+            severity,
+            _line_of(masked, m.start()),
+            _context(masked, m.start(), m.end()),
+            "A number the reader has to look up. Put its title or what it covers in "
+            "parentheses right after it at first mention. Register, 2026-11-10.",
+        ))
+    return found
+
+
+COLD_OPEN_POINTER_RX: Final = _rx(
+    r"\b(?:one|two|three|both|either|neither|each|all|none|some|any|half) of (?:these|those)\b"
+)
+COLD_OPEN_DEMONSTRATIVE_RX: Final = re.compile(r"^(?:These|Those)\b")
+COLD_OPEN_PERIOD_RX: Final = _rx(
+    r"\b(?:this|last|next) (?:week|month|year|quarter)'s\s{1,3}(?P<tail>(?:[\w-]{1,30}\s{1,3}){0,5}[\w-]{1,30})"
+)
+NAME_WORD_RX: Final = re.compile(r"\b[A-Z][a-z]{2,}")
+
+
+def check_cold_open(masked: str, profile: str, comment: bool = False) -> list[Finding]:
+    """The first sentence of a piece points at something nothing introduced.
+
+    Register 2026-11-22 ("One of these two sends broke your AI agent
+    authorization rules" on Blog 3, "WHAT THE FUCK KIND OF UNDEFINED SLOP IS
+    THAT") and 2026-11-30 ("this week's AI-assisted ransomware gang," "What AI
+    assisted ransomware gang?"). A-COLD-TERM covers later paragraphs. This
+    covers the opener, where nothing earlier can supply the referent. A period
+    possessive ("this week's") passes when a name follows it ("this week's
+    Rhysida attack"). Off with --comment, because a comment sits under the
+    post it answers and the post supplies the referent (register 2026-11-24:
+    a reply that re-introduced the post's own facts read the post back to a
+    commenter who had just read it).
+    """
+    if profile not in FLOW_PROFILES or comment:
+        return []
+    paragraphs = _prose_paragraphs(masked)
+    if not paragraphs:
+        return []
+    line, sentences = paragraphs[0]
+    first = sentences[0]
+    flagged = bool(COLD_OPEN_POINTER_RX.search(first) or COLD_OPEN_DEMONSTRATIVE_RX.match(first))
+    if not flagged:
+        period = COLD_OPEN_PERIOD_RX.search(first)
+        flagged = bool(period and not NAME_WORD_RX.search(period.group("tail")))
+    if not flagged:
+        return []
+    return [Finding(
+        "A-COLD-OPEN", ADVISORY, line, first[:160],
+        "The opening sentence points at something no earlier word introduced. Name the "
+        "story, the actor, or the action first. Register, 2026-11-22 and 2026-11-30.",
+    )]
+
+
+COMMENT_SOFT_CHARS: Final = 800
+COMMENT_HARD_CHARS: Final = 1250
+PARA_CHARS_MIN_PARAGRAPHS: Final = 3
+PARA_CHARS_RATIO: Final = 0.5
+
+
+def check_comment(original: str) -> list[Finding]:
+    """Length and on-screen paragraph shape for a LinkedIn or X comment.
+
+    Register 2026-11-09 ("there is a max length for LI... each paragraph
+    appears identical in length," then "the paragraphs look the same again!")
+    and 2026-11-18 ("half the length and not so rhythmic"). Rock judges a
+    comment by how its blocks look on screen, so this counts characters per
+    paragraph, never sentences. The soft line is 800 because Rock's own posted
+    comment of 2026-11-18 ran 727 characters. The hard line is LinkedIn's
+    1,250-character comment cap, past which the comment won't post.
+    """
+    text = original.strip()
+    found: list[Finding] = []
+    total = len(text)
+    if total > COMMENT_HARD_CHARS:
+        found.append(Finding(
+            "H-COMMENT-CAP", HARD, 1, f"{total} characters",
+            f"Over LinkedIn's {COMMENT_HARD_CHARS}-character comment cap. It won't post.",
+        ))
+    elif total > COMMENT_SOFT_CHARS:
+        found.append(Finding(
+            "A-COMMENT-LENGTH", ADVISORY, 1, f"{total} characters",
+            f"Over {COMMENT_SOFT_CHARS} characters. Rock's own posted rant comment ran 727. "
+            "Answer one or two points.",
+        ))
+    paragraphs = [p for p in re.split(r"\n[ \t]{0,20}\n", text) if p.strip()]
+    if len(paragraphs) >= PARA_CHARS_MIN_PARAGRAPHS:
+        sizes = [len(" ".join(p.split())) for p in paragraphs]
+        ratio = min(sizes) / max(sizes)
+        has_single = any(len(_sentences(p)) == 1 for p in paragraphs)
+        if ratio >= PARA_CHARS_RATIO or not has_single:
+            why = []
+            if ratio >= PARA_CHARS_RATIO:
+                why.append("the shortest is not under half the longest")
+            if not has_single:
+                why.append("no paragraph is a single sentence")
+            found.append(Finding(
+                "A-PARA-CHARS", ADVISORY, 1, f"paragraph sizes {sizes} characters",
+                "The blocks look the same size on screen: " + " and ".join(why)
+                + ". Rebuild the shape, never by chopping sentences. Register, 2026-11-09.",
+            ))
+    return found
+
+
+def _term_rx(term: str) -> re.Pattern[str]:
+    words = term.strip()
+    return re.compile(r"(?<![\w-])" + re.escape(words) + r"(?:s|es|'s|s')?(?![\w-])", re.IGNORECASE)
+
+
+def check_brief(original: str, require: tuple[str, ...], forbid: tuple[str, ...]) -> list[Finding]:
+    """Terms a brief requires in the first sentence or bars from the draft.
+
+    Register 2026-11-16, four entries in one day: "people need to know this
+    is about an airline. it's the whole fucking point for the sprint." Also
+    2026-11-02 and 2026-11-06 ("keep the board out of it," "don't mention the
+    board"). The brief sets these, so both are HARD. Quotes count, because a
+    quoted "board" is still on the page, and code and URLs don't.
+    """
+    found: list[Finding] = []
+    visible = mask(original, include_quotes=True)
+    if require:
+        paragraphs = _prose_paragraphs(visible)
+        line, first = (paragraphs[0][0], paragraphs[0][1][0]) if paragraphs else (1, "")
+        for term in require:
+            if not term.strip():
+                continue
+            if not _term_rx(term).search(first):
+                found.append(Finding(
+                    "H-BRIEF-REQUIRE", HARD, line, first[:160] or "no prose sentence",
+                    f"The brief requires '{term.strip()}' in the first sentence.",
+                ))
+    for term in forbid:
+        if not term.strip():
+            continue
+        for m in _term_rx(term).finditer(visible):
+            found.append(Finding(
+                "H-BRIEF-FORBID", HARD, _line_of(visible, m.start()),
+                _context(original, m.start(), m.end()),
+                f"The brief bars '{term.strip()}' from this draft.",
+            ))
+    return found
+
+
+# ---------------------------------------------------------------------------
+# Register mode. Reads a fetched Voice Corrections Register page (version 2.0
+# format) and checks the page's own rules, so the cap and the entry format
+# hold by test instead of by instruction.
+# ---------------------------------------------------------------------------
+REGISTER_ENTRY_CAP: Final = 15
+REGISTER_SIZE_CAP: Final = 30_000
+REGISTER_LESSON_SENTENCES: Final = 2
+REGISTER_ENTRY_RX: Final = re.compile(r"^###\s{1,3}(\d{4}-\d{2}-\d{2})\b[^\n]{0,300}$", re.MULTILINE)
+REGISTER_FIELDS: Final = ("Skill wrote:", "Rock's flag:", "Fix:", "Lesson:")
+REGISTER_PROVENANCE_RX: Final = re.compile(r"\((?:Rock's words|session rewrite, unconfirmed)\)\s{0,5}$")
+REGISTER_PROMOTE_RX: Final = re.compile(r"Promote to:\s{0,3}(?:lint candidate|standing rule|one-off)\b", re.IGNORECASE)
+REGISTER_NARRATIVE_RX: Final = _rx(
+    r"\bslop(?:\\?_)lint(?: \d|\.py)|\breturned HARD\b|\bHARD 0\b|\bcold[- ]reader rounds?\b"
+    r"|\bthe session (?:ran|kept|skipped|missed|added|read|wrote|had)\b"
+)
+REGISTER_STOP_RX: Final = re.compile(r"^(?:<page |</content>)", re.MULTILINE)
+
+
+def _register_text(raw: str) -> str:
+    """Accept the page as pasted text or as the Notion fetch result JSON."""
+    stripped = raw.strip()
+    if stripped.startswith("{"):
+        try:
+            data = json.loads(stripped)
+        except ValueError:
+            return raw
+        if isinstance(data, dict) and isinstance(data.get("text"), str):
+            return data["text"]
+    return raw
+
+
+def _register_fields(block: str) -> dict[str, str]:
+    """Split one entry into its labeled fields, line by line (no regex spans)."""
+    fields: dict[str, str] = {}
+    current = ""
+    for raw_line in block.splitlines()[1:]:
+        line = raw_line.strip()
+        label = next((f for f in REGISTER_FIELDS if line.startswith(f)), "")
+        if label:
+            current = label
+            fields[current] = line[len(label):].strip()
+        elif current and line:
+            fields[current] = f"{fields[current]} {line}"
+    return fields
+
+
+def lint_register(raw: str) -> list[Finding]:
+    """Check a fetched register page against its own version 2.0 rules."""
+    text = _register_text(raw).translate(CURLY_TO_STRAIGHT)
+    found: list[Finding] = []
+    if len(text) > REGISTER_SIZE_CAP:
+        found.append(Finding(
+            "R-SIZE", HARD, 1, f"{len(text)} characters",
+            f"The page is over {REGISTER_SIZE_CAP:,} characters. Merge overlapping standing rules "
+            "and move promoted entries to an archive page.",
+        ))
+    start = text.find("## Entries")
+    if start < 0:
+        found.append(Finding(
+            "R-NO-ENTRIES", HARD, 1, "no '## Entries' heading",
+            "Sessions log under the Entries heading. Restore it.",
+        ))
+        return found
+    region = text[start:]
+    stop = REGISTER_STOP_RX.search(region)
+    if stop:
+        region = region[: stop.start()]
+    heads = list(REGISTER_ENTRY_RX.finditer(region))
+    if len(heads) > REGISTER_ENTRY_CAP:
+        found.append(Finding(
+            "R-ENTRY-CAP", HARD, _line_of(text, start), f"{len(heads)} open entries",
+            f"Over the {REGISTER_ENTRY_CAP}-entry cap. Run the promotion pass before logging more: "
+            "each entry becomes a Lint Candidate, a Standing Rule, or a closed one-off, then "
+            "moves to an archive page.",
+        ))
+    dates: list[str] = []
+    for i, head in enumerate(heads):
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(region)
+        block = region[head.start():end]
+        line = _line_of(text, start + head.start())
+        title = head.group(0)[4:84]
+        dates.append(head.group(1))
+        fields = _register_fields(block)
+        for label in REGISTER_FIELDS:
+            if not fields.get(label):
+                found.append(Finding(
+                    "R-FIELD", HARD, line, title, f"Missing or empty '{label}' field.",
+                ))
+        fix = fields.get("Fix:", "")
+        if fix and not REGISTER_PROVENANCE_RX.search(fix):
+            found.append(Finding(
+                "R-PROVENANCE", HARD, line, title,
+                "The Fix line must end with (Rock's words) or (session rewrite, unconfirmed), "
+                "because a session rewrite is not Rock's voice.",
+            ))
+        lesson = fields.get("Lesson:", "")
+        if lesson:
+            promote = REGISTER_PROMOTE_RX.search(lesson)
+            if not promote:
+                found.append(Finding(
+                    "R-PROMOTE", HARD, line, title,
+                    "The Lesson must end with 'Promote to: lint candidate | standing rule | one-off'.",
+                ))
+            body = lesson[: promote.start()] if promote else lesson
+            count = len([s for s in _sentences(mask(body, include_quotes=False)) if _word_count(s)])
+            if count > REGISTER_LESSON_SENTENCES:
+                found.append(Finding(
+                    "R-LESSON-LENGTH", HARD, line, title,
+                    f"The Lesson runs {count} sentences. Two at most.",
+                ))
+        for m in REGISTER_NARRATIVE_RX.finditer(block):
+            found.append(Finding(
+                "R-NARRATIVE", HARD, line, _context(block, m.start(), m.end()),
+                "Session narrative (which passes ran, what the linter returned) stays off the page.",
+            ))
+            break
+    if dates != sorted(dates, reverse=True):
+        found.append(Finding(
+            "R-ORDER", ADVISORY, _line_of(text, start), "entries out of date order",
+            "Entries go newest first, directly under the Entries heading.",
+        ))
+    return sorted(set(found), key=lambda f: (f.line, f.severity, f.rule, f.span))
+
+
 def check_modal_shape(found: list[Finding]) -> list[Finding]:
     families = sorted({SHAPE_FAMILIES[f.rule] for f in found if f.rule in SHAPE_FAMILIES})
     if len(families) < MODAL_MIN_FAMILIES:
@@ -2197,13 +2838,29 @@ def check_modal_shape(found: list[Finding]) -> list[Finding]:
     ]
 
 
-def lint(text: str, profile: str = "blog", include_quotes: bool = False) -> list[Finding]:
-    """Return every finding for `text`, ordered by line."""
+def lint(
+    text: str,
+    profile: str = "blog",
+    include_quotes: bool = False,
+    comment: bool = False,
+    require: tuple[str, ...] = (),
+    forbid: tuple[str, ...] = (),
+) -> list[Finding]:
+    """Return every finding for `text`, ordered by line.
+
+    `comment`, `require`, and `forbid` are 1.10.0 caller options. They default
+    off, so every 1.9.0 caller gets the same findings plus the new span rules.
+    """
     if profile not in PROFILES:
         raise ValueError(f"unknown profile: {profile}")
     masked = mask(text, include_quotes)
     found = check_rules(text, masked, profile)
     found.extend(check_open_asks(text))
+    found.extend(check_bare_refs(masked, profile))
+    if comment:
+        found.extend(check_comment(text))
+    if require or forbid:
+        found.extend(check_brief(text, tuple(require), tuple(forbid)))
     if profile != "casual":
         # Casual catches fingerprints and chatbot artifacts only, so typos
         # and loose habits in Slack survive (anti-ai-slop line 232).
@@ -2217,6 +2874,9 @@ def lint(text: str, profile: str = "blog", include_quotes: bool = False) -> list
             lambda: check_message_rules(text, masked, profile),
             lambda: check_shape(text, masked, profile),
             lambda: check_uniformity(masked, profile),
+            lambda: check_jargon(text, profile, include_quotes),
+            lambda: check_flow(masked, profile),
+            lambda: check_cold_open(masked, profile, comment),
         )
         for check in checks:
             found.extend(check())
@@ -2261,6 +2921,30 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="report everything and always exit 0",
     )
+    parser.add_argument(
+        "--comment",
+        action="store_true",
+        help="the draft is a LinkedIn or X comment: check length and paragraph shape",
+    )
+    parser.add_argument(
+        "--require",
+        action="append",
+        default=[],
+        metavar="TERM",
+        help="a term the first sentence must carry (repeatable)",
+    )
+    parser.add_argument(
+        "--forbid",
+        action="append",
+        default=[],
+        metavar="TERM",
+        help="a term the draft must not carry (repeatable)",
+    )
+    parser.add_argument(
+        "--register",
+        action="store_true",
+        help="the file is a fetched Voice Corrections Register page: check its own rules",
+    )
     parser.add_argument("--version", action="version", version=VERSION)
     args = parser.parse_args(argv)
 
@@ -2273,8 +2957,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"slop_lint: {error}", file=sys.stderr)
         return EXIT_USAGE
 
+    label = "register" if args.register else args.profile
     try:
-        findings = lint(text, args.profile, args.include_quotes)
+        if args.register:
+            findings = lint_register(text)
+        else:
+            findings = lint(
+                text,
+                args.profile,
+                args.include_quotes,
+                comment=args.comment,
+                require=tuple(args.require),
+                forbid=tuple(args.forbid),
+            )
     except Exception as error:  # noqa: BLE001 - error boundary: report, never crash
         print(f"slop_lint: internal error, check did not run: {error!r}", file=sys.stderr)
         return EXIT_INTERNAL
@@ -2282,12 +2977,15 @@ def main(argv: list[str] | None = None) -> int:
         payload = {
             "version": VERSION,
             "owner": OWNER,
-            "profile": args.profile,
+            "profile": label,
+            "comment": args.comment,
+            "require": args.require,
+            "forbid": args.forbid,
             "findings": [asdict(f) for f in findings],
         }
         print(json.dumps(payload, indent=2, ensure_ascii=False))
     else:
-        print(render(findings, args.profile))
+        print(render(findings, label))
     hard = any(f.severity == HARD for f in findings)
     return 1 if hard and not args.advisory_only else 0
 

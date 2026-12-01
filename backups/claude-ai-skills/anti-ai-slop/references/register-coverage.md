@@ -1,6 +1,6 @@
 # Voice Corrections Register: Linter Coverage
 
-Version 1.1, owner Rock Lambros. Built November 6, 2026 against the register as fetched November 5, 2026 (112 entries, October 3 to November 5). slop_lint 1.6.0. Updated November 10, 2026 for slop_lint 1.7.0 (see "1.7.0 Additions").
+Version 1.3, owner Rock Lambros. Built November 6, 2026 against the register as fetched November 5, 2026 (112 entries, October 3 to November 5). slop_lint 1.6.0. Updated November 10, 2026 for slop_lint 1.7.0 (see "1.7.0 Additions") and December 1, 2026 for slop_lint 1.10.0 (see "1.10.0 Additions").
 
 This file maps every register entry to the rule that now catches it, or says why no regex can. Names of clients and colleagues are left out on purpose, because the harness-engineering repo that backs this skill up is public. Read the register itself for the full entry.
 
@@ -82,3 +82,47 @@ These 48 entries record a judgment a regex cannot make without firing on Rock's 
 | Facts and source fidelity (names, roles, access, scope of a source, tools Rock actually runs) | 7 | 2026-11-01 slack, 2026-10-22 slack, 2026-10-20 slack, 2026-10-14 email, 2026-10-12 email, 2026-10-04 blog (two) |
 | Beats Rock adds himself and the skill must never invent | 4 | 2026-10-09 post, 2026-10-04 blog (two), 2026-10-03 rant |
 | Report formats owned by another skill | 1 | 2026-10-12 slack (the acs-weekly-status header line) |
+
+## 1.8.0 Additions
+
+Added November 14, 2026 with anti-ai-slop 1.15.
+
+| Rule | Register entries | What it catches |
+|---|---|---|
+| H-JARGON-STACK | 2026-11-14 x reply (R04 Dinosn) | Two or more code names in one sentence on `social` and `email`, three on `blog` and `formal`: file paths, dotfiles, config keys, camelCase and snake_case names, CLI flags, function calls, backticked code |
+| A-JARGON | 2026-11-14 x reply (R04 Dinosn), 2026-11-13 linkedin post (LOPA, CapLite) as the family | A single code name, kept only when the same sentence says what it does |
+
+The LOPA and CapLite entries carried terms of art in ordinary words ("utility," "automate the trip"), which no regex can tell from plain English. They stay with the read-back pass and coffee-peer-voice's "Untranslated names and terms of art" rule.
+
+## 1.9.0 Additions
+
+Added November 15, 2026 with anti-ai-slop 1.16.
+
+| Rule | Register entries | What it catches |
+|---|---|---|
+| H-ORDER-QUESTION | 2026-11-15 blog (Blog 1, disjointed pair) | An order followed by a bare question of eight words or fewer, no link word. HARD on `blog` and `formal`, A-ORDER-QUESTION on `social` and `email` |
+| H-LABEL-NOUN | 2026-11-15 blog (Blog 1, series setup) | "it's a construction" and its kin |
+| A-LABEL-NOUN | 2026-11-15 blog (Blog 1, series setup) | "the executor," "the enforcer," "argue the transfer," "the schema" |
+| A-PRONOUN-REACH | 2026-11-15 blog (Blog 1, flow sweep) | "I wouldn't sign without it." after a long sentence, and a paragraph opening "If nobody ever set it," |
+| A-TACKED-CAVEAT | 2026-11-15 blog (Blog 1, flow sweep) | "None of this measures how often attacks happen." with no link word |
+| A-COLD-TERM | 2026-11-15 blog (Blog 1, flow sweep) | "A pin proves less than people want it to." opening on a term the paragraph before never used |
+| A-WORLD-FRAME | 2026-11-15 blog (Blog 1, flow sweep) | "in this new AI-driven world" |
+
+A term named in one sentence and defined in the next ("call one version of this underspecification. The same training process can...") stays with the read-back pass, because a regex can't tell a definition from the next point.
+
+## 1.10.0 Additions
+
+Added December 1, 2026 with anti-ai-slop 1.18, from the register entries of November 16 to 30 (archive page "Voice Corrections Register Archive, October 3 to November 30, 2026"). Every rule fires on its entry's drafted span and stays quiet on Rock's own text, and the tests in `tests/test_slop_lint_1_10.py` pin both.
+
+| Rule | Register entries | What it catches |
+|---|---|---|
+| H-PERF-HEDGE addition | 2026-11-27 newsletter (Issue 64) | "weigh my take" |
+| A-SELF-SUPERLATIVE | 2026-10-24 blog (twice) | "The part I'm proudest of" |
+| A-ADMITS | 2026-11-27 newsletter (Issue 64) | "The briefing admits" |
+| H-BARE-REF, A-BARE-REF | 2026-11-10 slack (three entries) | An issue, PR, or section number with no title in parentheses at first mention. HARD on `email` and `formal` |
+| A-COLD-OPEN | 2026-11-22 blog, 2026-11-30 x rant | An opening sentence that points at something no earlier word introduced. Off with `--comment` |
+| `--comment` | 2026-11-09 linkedin comment (twice), 2026-11-18 linkedin comment | A-COMMENT-LENGTH over 800 characters, H-COMMENT-CAP over 1,250, A-PARA-CHARS for blocks that look the same size |
+| `--require`, `--forbid` | 2026-11-16 linkedin post (four entries), 2026-11-02 blog, 2026-11-06 linkedin post | A term the brief requires in the first sentence or bars from the draft |
+| `--register` | the 1.0 register as a whole | More than 15 open entries, missing fields, an unlabeled fix, a Lesson over two sentences, session narrative |
+
+Dropped on the quiet test: "per @handle" (Rock kept "per @step_security" in his own reply of 2026-11-13). Not built: a stance "I" count (2026-11-20, a BlogBot target) and a bare-count check (2026-11-16), because neither can tell Rock's own lines from the drafter's.
