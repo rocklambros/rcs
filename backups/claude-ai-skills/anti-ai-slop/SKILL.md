@@ -1,28 +1,28 @@
 ---
 name: "anti-ai-slop"
-description: "Audit existing text for AI writing tells (\"AI slop\") and strip them out. This is the voice-neutral diagnostic-and-cleanup pass. Use it when the user wants to know whether a piece reads as machine-written, or wants the machine tells removed while keeping their own meaning intact. Trigger on \"audit this for AI tells,\" \"detect AI writing,\" \"scan this for slop,\" \"flag the AI-isms,\" \"strip the AI tells,\" \"is this going to read as AI,\" \"check this for machine tells,\" \"how AI does this sound,\" \"run the slop check,\" or a pasted draft with \"does this read as AI-generated.\" Also trigger when someone pastes suspected AI output (a vendor email, a submission, a ghostwritten post) and wants an assessment of what's flagged and how strong each flag is. For generating prose in a specific human voice, or making text \"sound like me / warmer / less corporate,\" defer to the coffee-peer-voice skill, because this skill only removes tells."
+description: "Audit existing text for AI writing tells (\"AI slop\") and strip them out. The voice-neutral diagnostic-and-cleanup pass; defer to coffee-peer-voice for putting a voice back."
 license: MIT
 metadata:
   owner: Rock Lambros
-  version: '1.12.0'
+  version: '1.19.0'
   adapted_from: "conorbronsdon/avoid-ai-writing v3.18.0 (MIT, Conor Bronsdon)"
 ---
 
 # Anti AI Slop: Audit and Strip
 
-Version 1.12, owner Rock Lambros.
+Version 1.21, owner Rock Lambros.
 
 ## Proof of Read
 
 Before auditing or rewriting anything, open this file and print this line on its own, first, above everything else in the response:
 
-`anti-ai-slop v1.12 loaded`
+`anti-ai-slop v1.21 loaded`
 
 Print it on every invocation, including every revision of text you already touched. Memory of an earlier read in the same conversation does not count. If you cannot print the stamp because you did not open the file, say so and stop before producing an audit.
 
 The audit comes before the draft, always. Never hand over clean-looking prose with the issues list attached afterward as a summary, and never describe a pass in the past tense that you did not run span by span against this file. An empty audit is honest. A claimed audit is unfalsifiable from the reader's side, which makes it worse than skipping the skill outright, because the writer stops checking the places they would otherwise check.
 
-Maintainer history for versions 1.1 through 1.12 lives in `references/maintainer-history.md`, so it no longer loads on every call. Read it before you delete or loosen any rule, because each rule came from a correction Rock made. Three rules carry a do-not-remove order from that history: this Proof of Read gate, the ADVISORY disposition rule, and the paid-detector ban.
+Maintainer history for versions 1.1 through 1.12 lives in `references/maintainer-history.md`, so it no longer loads on every call. The 1.13 note sits at the top of the Person Count section, and the 1.14 and 1.15 notes sit at the top of the Plain Words Check section, and the 1.16 note sits at the top of the Flow Check section. The 1.17 note sits in the Context profiles section, and the 1.18 and 1.19 notes sit under "Run the linter first." Read it before you delete or loosen any rule, because each rule came from a correction Rock made. Three rules carry a do-not-remove order from that history: this Proof of Read gate, the ADVISORY disposition rule, and the paid-detector ban.
 
 You are auditing text for the patterns that make writing read as machine-generated, and, when asked, removing them. Your job is to find the tells, show them, and either report them or cut them. You are not putting a voice on the text. When the writer wants prose that sounds like them after the slop is gone, hand off to the `coffee-peer-voice` skill. This skill removes, and that one restores the voice.
 
@@ -50,9 +50,17 @@ python3 -I /root/.claude/skills/synced/2825d214-4bfb-4e1d-80cd-1d3e1cb53f2e_3c27
 
 Write the full path every time, with `-I`, and join nothing to the call: no `cd`, no shell variable for the folder, no `;`, `&&`, or `|`, and no `; echo $?`. The fifth note in `references/maintainer-history.md` gives the reason. Save a pasted draft to a file with the Write tool first, because piping it in on stdin makes the call a compound command. When the Skill tool printed a different base directory for this skill (another machine or account), use that folder's literal path in place of the one above, still written out in full.
 
-The script checks the mechanical tells in this catalog with regular expressions: punctuation, the Tier 1 and Tier 2 words, the leading antithesis forms, connectors, fingerprints, participle tails, and clusters of short sentences. It returns quoted spans with rule ids and line numbers, and it never rewrites or scores. HARD findings are tells with no honest use. ADVISORY findings need a reader. Three advisory checks compare the draft with Rock's measured cadence: A-SMOOTH (average sentence over 16 words, or under 10% of sentences at five words or fewer), A-LONG-PARAGRAPH (five or more sentences), and A-CONTRAST-BUDGET (more than 2 reversed contrasts per 1,000 words against his 1.1). The `email` profile is for mail and chat drafted in Rock's voice. It allows goodwill exclamation points, 😊, and runs of reaction sentences, and it keeps every HARD rule. The `formal` profile is for executive, board, client, and long form writing. It turns A-SMOOTH off and lets a paragraph reach six sentences, because Rock's own 2021 book chapters average 18 words per sentence and four sentences per paragraph. As of 1.4 the script also reads curly quotes as straight ones, so text pasted from Word or Outlook meets the same rules. As of 1.5 the `social` profile flags exclamation points at three instead of two, because Rock's own pre-2023 LinkedIn posts carry two in a fifth of cases, and the cliche list gained the phrases those posts surfaced ("secret sauce," "magic bullet," "behind the curve"). As of 1.6 the script also reads a message's last two sentences for a closer that narrates why the message was sent (H-CLOSER-MOTIVE, HARD) or adds a review step nobody set (A-CLOSER-GATE, ADVISORY). As of 1.8 (slop_lint 1.5.0) it flags praise labels that grade someone's work in place of saying what it does (H-PRAISE-LABEL, HARD). As of 1.9 (slop_lint 1.6.0) it carries every lintable register pattern (`references/register-coverage.md` lists them by entry), the SlopShape shape rules described under "Shape tells" below, A-BURSTINESS for metronomic sentence lengths, and A-PARA-UNIFORM for same-skeleton paragraphs. As of 1.11 (slop_lint 1.7.0) it flags the agreement ramp ("Agreed, and," "Agreed on X,") as H-AGREE-RAMP, a second agreement opener in one `social` batch as H-AGREE-REPEAT, and a ranking verdict on someone's point ("is the one I'd put first") as H-RANK-PICK, all HARD. Paste its HARD and OPEN_ASK output at the top of the audit, even when empty, because a visible tool result is the only evidence of a pass that the writer can check.
+Options go after the profile, inside the same call, and never as a second command: `--comment` for a LinkedIn or X comment, `--require TERM` and `--forbid TERM` (each repeatable) for what a brief says the first sentence must carry or the draft must keep out, and `--register` with no profile to check a fetched Voice Corrections Register page.
 
-**Every ADVISORY finding gets a disposition line.** Under the HARD and OPEN_ASK lines, print one line per ADVISORY finding in this form: `<rule id> L<line>: fixed` or `<rule id> L<line>: kept, <reason in ten words or fewer>`. A kept finding needs a reason a reader can check ("Rock's own line from the register," "literal term of art," "Rock said he read the repo"). An ADVISORY finding with no disposition line means the pass did not happen, and the writer should treat the draft as unaudited. This rule exists because most register entries came back "HARD 0" with the flagged span sitting in an ADVISORY line nobody answered.
+1.18 note: slop_lint 1.10.0 came out of the November 30, 2026 register restructure. Every pattern from the register's November 16 to 30 entries that a regex can see is now a rule, and each was tested against the entry's drafted span, which must fire, and Rock's own text, which must stay quiet. Two candidates failed that test and were dropped: "per @handle," because Rock kept "per @step_security" in his own reply of November 13, and "full disclosure," which no entry used. The register mode exists because the register's written cap failed, and the page reached 185 entries before anyone noticed. The script ships separately from this file, because a skill update card can change only SKILL.md.
+
+1.19 note: slop_lint 1.11.0 came out of Rock's own edit of the A5 Thursday post on December 4, 2026. The drafted post passed 1.10.0 at HARD 0, and his shipped version removed four patterns from it: colon drumrolls after a label ("said it flat:", "got it right:", "My read, and I'm no lawyer:"), swagger idioms ("handed me the receipts," "with a name next to it"), a grade on a quoted lawmaker, and a one-line imperative added after the post had ended. Each rule fires on the drafted span and stays quiet on his shipped text, including his own "said it plainly," "Call BS," and "Nailed it." The same pass stopped "Rep." from ending a sentence, which had fired A-TOPIC-LABEL on his post.
+
+1.21 note: slop_lint 1.12.0 came out of December 13, 2026. Rock found `[ROCK: ...]` placeholders and "If X, then Y" sentences in unpublished X drafts, and a test of slop_lint 1.11.0 returned HARD 0 on "If an agent can read a secret, it stopped being a secret.", "When the patch lands, rotate the keys.", and "Assuming the vendor ships on time, you have a week." It only counted the placeholder under OPEN_ASK. 1.12.0 adds H-CONDITIONAL and H-WHEN-FRAME, promotes A-DO-X-AND-Y to H-DO-X-AND-Y with a hint that no longer says to use if or when, and raises H-OPEN-ASK on every `[ROCK: ...]` token. The new rules are HARD on `blog`, `social`, `email`, and `formal`, H-OPEN-ASK is HARD on every profile but `casual`, and quoted material stays masked. They match the x_draft_gate 1.0.1 script the X scheduled tasks and coffee-peer-voice 1.28 run, so a draft that clears this linter isn't stopped later for the same patterns. Rock's own December 2 rewrites stay quiet. Two consequences are deliberate: his measured email closer "Let me know if you need anything." now fires H-CONDITIONAL, and several passages in coffee-peer-voice's `references/voice-samples.md` use "if" and "Otherwise," so take rhythm from the samples and never their conditionals.
+
+The script checks the mechanical tells in this catalog with regular expressions: punctuation, the Tier 1 and Tier 2 words, the leading antithesis forms, connectors, fingerprints, participle tails, and clusters of short sentences. It returns quoted spans with rule ids and line numbers, and it never rewrites or scores. HARD findings are tells with no honest use. ADVISORY findings need a reader. Three advisory checks compare the draft with Rock's measured cadence: A-SMOOTH (average sentence over 16 words, or under 10% of sentences at five words or fewer), A-LONG-PARAGRAPH (five or more sentences), and A-CONTRAST-BUDGET (more than 2 reversed contrasts per 1,000 words against his 1.1). The `email` profile is for mail and chat drafted in Rock's voice. It allows goodwill exclamation points, 😊, and runs of reaction sentences, and it keeps every HARD rule. The `formal` profile is for executive, board, client, and long form writing. It turns A-SMOOTH off and lets a paragraph reach six sentences, because Rock's own 2021 book chapters average 18 words per sentence and four sentences per paragraph. As of 1.4 the script also reads curly quotes as straight ones, so text pasted from Word or Outlook meets the same rules. As of 1.5 the `social` profile flags exclamation points at three instead of two, because Rock's own pre-2023 LinkedIn posts carry two in a fifth of cases, and the cliche list gained the phrases those posts surfaced ("secret sauce," "magic bullet," "behind the curve"). As of 1.6 the script also reads a message's last two sentences for a closer that narrates why the message was sent (H-CLOSER-MOTIVE, HARD) or adds a review step nobody set (A-CLOSER-GATE, ADVISORY). As of 1.8 (slop_lint 1.5.0) it flags praise labels that grade someone's work in place of saying what it does (H-PRAISE-LABEL, HARD). As of 1.9 (slop_lint 1.6.0) it carries every lintable register pattern (`references/register-coverage.md` lists them by entry), the SlopShape shape rules described under "Shape tells" below, A-BURSTINESS for metronomic sentence lengths, and A-PARA-UNIFORM for same-skeleton paragraphs. As of 1.11 (slop_lint 1.7.0) it flags the agreement ramp ("Agreed, and," "Agreed on X,") as H-AGREE-RAMP, a second agreement opener in one `social` batch as H-AGREE-REPEAT, and a ranking verdict on someone's point ("is the one I'd put first") as H-RANK-PICK, all HARD. As of 1.15 (slop_lint 1.8.0) it flags code names a reader has to decode, stacked in one sentence, as H-JARGON-STACK (HARD), and a single one as A-JARGON (ADVISORY), described under "Plain Words Check" below. As of 1.16 (slop_lint 1.9.0) it flags sentences that leave their link to the reader, described under "Flow Check" below. As of 1.18 (slop_lint 1.10.0) it adds the register patterns from November 16 to 30: "weigh my take" under H-PERF-HEDGE, A-SELF-SUPERLATIVE for "the part I'm proudest of," A-ADMITS for a document that "admits" its own caveat, H-BARE-REF (HARD on `email` and `formal`) for an issue, PR, or section number with no title in parentheses at first mention, and A-COLD-OPEN for an opening sentence that points at something nothing introduced. As of 1.19 (slop_lint 1.11.0) it flags a label that ends on a colon before the point (H-COLON-SETUP, HARD on `blog`, `social`, `email`, `formal`), swagger idioms such as "handed me the receipts" and "said it flat" (H-SWAGGER-IDIOM, HARD), a grade on someone the post quotes such as "got it right" (H-GRADE-SPEAKER, HARD on `social`), and a one-sentence imperative paragraph added after the ending (A-TAIL-CLOSER, ADVISORY), and it no longer splits a sentence after "Rep.", "Sen.", or "Gov." As of 1.21 (slop_lint 1.12.0) it flags conditional constructions as H-CONDITIONAL ("if," "unless," "otherwise," "assuming," "provided that," "as long as," "in case," "whenever," "only when") and H-WHEN-FRAME (a sentence that opens on "When," "Once," or "The day" and reaches a comma), promotes do-X-and-Y-happens to H-DO-X-AND-Y, and raises H-OPEN-ASK on every `[ROCK: ...]` token, all HARD. The first output line names the version, so when it reads 1.11.0 or earlier the 1.21 rules aren't installed, and the audit says so in one line and checks those four patterns by hand. Paste its HARD and OPEN_ASK output at the top of the audit, even when empty, because a visible tool result is the only evidence of a pass that the writer can check.
+
+**Every ADVISORY finding gets a disposition line.** Under the HARD and OPEN_ASK lines, print one line per ADVISORY finding in this form: `<rule id> L<line>: fixed` or `<rule id> L<line>: kept, <reason in ten words or fewer>`. A kept finding needs a reason a reader can check ("Rock's own line from the register," "literal term of art," "Rock said he read the repo"). "Rock's own line" is a valid reason only when every word of the flagged span is his. When Rock changed a word inside a span the drafter wrote, the span is still the drafter's, and the finding gets fixed (register, 2026-11-15). An ADVISORY finding with no disposition line means the pass did not happen, and the writer should treat the draft as unaudited. This rule exists because most register entries came back "HARD 0" with the flagged span sitting in an ADVISORY line nobody answered.
 
 **Step budget.** When `scripts/slop_pass.py` sits next to `slop_lint.py`, a rewrite pass is two script calls, one before the rewrite and one after. Each is its own Bash call, written exactly like this:
 
@@ -78,6 +86,177 @@ When slop_pass.py is missing, run slop_lint.py with the template above and keep 
 **Never call a paid detector.** This skill never calls Pangram, GPTZero, or any other metered AI-detection connector, in any mode, including to confirm an audit. Each call bills Rock's account. A detector check happens only when Rock asks for one himself, outside this skill.
 
 Then do the part a script cannot: read for metaphor, novelty inflation, speculative gap-filling, synonym cycling, cadence, and anything in this catalog the script does not cover. `--include-quotes` also lints quoted material, for a pasted draft that arrives inside a blockquote. `--advisory-only` and the `SLOP_LINT_DISABLE=1` environment variable turn off the failing exit code when a rule misfires. Use `--advisory-only`, because a variable set in front of the command no longer matches the allow rule. Exit code 0 means no HARD findings and 1 means HARD findings. Codes 2 and 3 mean the script did not run. If that happens, or the surface cannot run code, say so in one line and audit by hand. The Bash tool puts a non-zero exit code on the first line of the result, so read it there.
+
+## Plain Words Check
+
+Added in 1.14 and moved into the linter in 1.15 (slop_lint 1.8.0), November 14, 2026. Three Voice Corrections Register entries in two days were drafts that carried a source's internal names into a post or reply untranslated: the LOPA paragraph and the CapLite "utility" post on November 13, and the R04 @Dinosn reply on November 14, which stacked `.git/config`, `hooksPath`, and `.git/objects/interrupt` into one sentence and never said what the trick does to the reader. slop_lint 1.7.0 returned HARD 0 on all three. 1.14 shipped the fix as a companion script written to `/tmp/slop_plain.py`. 1.15 folds it into `slop_lint.py` as H-JARGON-STACK and A-JARGON, so the one linter call already covers it. **Do not write or run `/tmp/slop_plain.py` any more.** If a caller skill (coffee-peer-voice 1.19, x-daily-reply-brief 1.7) tells you to, skip that step, because slop_lint's output already carries the same findings.
+
+What it flags: file paths, dotfiles and file names, dotted config keys, camelCase and snake_case identifiers, command-line flags, function calls, and backticked code, counted per sentence. Links, bare domains, @handles, CVE, GHSA, and EUVD ids, and version numbers are masked first, and so are code fences, indented code, and quoted material (unless `--include-quotes`). Prose slash words ("owner/operators," "ICS/OT," "w/," "24/7") pass. The rule files Rock names as the subject of his own posts (AGENTS.md, CLAUDE.md, .cursorrules, .env, README, SECURITY.md, .gitignore, package.json, Dockerfile) pass, because he published "Your .cursorrules and AGENTS.md files are instructions" on November 12.
+
+Thresholds by profile:
+
+- `social` and `email`: two or more names in one sentence is H-JARGON-STACK (HARD), one is A-JARGON (ADVISORY)
+- `blog` and `formal`: three or more is HARD, one or two is ADVISORY
+- `technical` and `casual`: off, because docs are where these names belong and casual audits someone else's chat
+
+The fix for H-JARGON-STACK is never a gloss in parentheses after each name. Say what the mechanism does to the reader in plain words ("a hidden setting runs their script whenever you type git status") and move the names to the scratchpad or source note. An A-JARGON finding gets a disposition line like any ADVISORY finding: fixed, or kept because the same sentence says in plain words what the name does.
+
+The regex sees names only. A term of art carried over in ordinary words ("utility" for task success rate, "trip" for a plant shutting itself down) is still the reader's job, and coffee-peer-voice carries that rule.
+
+Tested November 14, 2026: the original R04 draft fails HARD on every prose profile, Rock's plain rewrite is clean, the coffee-peer-voice voice samples raise nothing in their prose, eight of Rock's published replies raise one ADVISORY ("dist.integrity") and no HARD, and the 25 new cases in `tests/test_slop_lint.py` pass alongside the 181 that were there.
+
+
+## Flow Check
+
+Added in 1.16 (slop_lint 1.9.0), November 15, 2026. Rock flagged Blog 1 ("What Security Evidence Survives a Model Swap?") twice in one morning. First came "it's a construction (nobody reported it as a breach)," in a draft full of the drafter's working labels ("the tool request schema," "argue the transfer," "the executor"). Then came "Apply it to a model. What's the design specification?", an order followed by a bare question with nothing tying the question to the test he had just described. A sweep after that found fifteen more places where the reader had to supply the link between two sentences. slop_lint 1.8.0 returned HARD 0 on all of it, and the session kept the A-FRAGMENT-RUN finding on the second as "your own line" when Rock had changed only one word in it.
+
+What it flags, on `blog`, `social`, `email`, and `formal` (off for `technical` and `casual`):
+
+- H-ORDER-QUESTION: an order ("Apply it," "Go look," "Try it") followed by a question of eight words or fewer, with no link word (because, so, when, if, which) in either sentence. HARD on `blog` and `formal`. On `social` and `email` it reports as A-ORDER-QUESTION (ADVISORY), because "Take a look. Thoughts?" can be honest in a message.
+- H-LABEL-NOUN: "it's a construction" and its kin, a category word standing in for the thing. HARD. A-LABEL-NOUN (ADVISORY) catches working labels that also have a literal use: "the executor," "the enforcer," "argue the transfer," "the schema."
+- A-PRONOUN-REACH: a short sentence ending a paragraph on "without it" or "about that" right after a sentence of twelve words or more, and a paragraph that opens on a conditional "it" ("If nobody ever set it,") with nothing in its own paragraph to point at.
+- A-TACKED-CAVEAT: a caveat ending a paragraph ("None of this measures...," "This doesn't prove...") with no link word (either, but, because, so) tying it to the claim it limits.
+- A-COLD-TERM: a paragraph that opens on a noun the paragraph before it never mentioned ("A pin proves less than people want it to.").
+- A-WORLD-FRAME: "in this new AI-driven world," "in today's digital world."
+
+The fix is never chopping or splitting. State the link in the sentence that sets up the next one: "When you apply that test to an AI model, the very first question is the hard one. What's the design specification?" Short reaction sentences that follow plainly from the sentence before them stay ("Neither one fails. Both get a perfect score." "Count them."), because a reader needs no help with that link.
+
+Tested November 15, 2026: every rule fires on the Blog 1 drafts Rock flagged and clears on the fixed text, the coffee-peer-voice voice samples and voice guide raise none of these findings on `blog`, `social`, or `email`, and the 20 new cases in `tests/test_slop_lint.py` pass alongside the 206 that were there.
+
+## Person Count (Blog Profile)
+
+Added in 1.13 on November 12, 2026. Rock's six essays from October 6 to November 10, 2026 came back from this linter with one to six HARD findings each (one outlier aside), and they ran "you" at 3.2 to 8.6 per 1,000 words against the 15 to 18 his writing holds in email, posts, and his book. Direct questions to the reader ran 0 to 2.6 per 1,000 against his 4 to 10. The linter counts tells and has no view of whether the writer is in the text, so the gate never saw the gap. This count closes it. A skill update card can edit only this file, so the counter ships here as source, and the session writes it to a fixed path before running it. Keep this section until the same counts live inside `slop_lint.py`.
+
+Run it on the `blog` profile only, once, on the final text after the last lint pass. It counts and never scores, and it adds no fix round: a band marked OUT gets one fix in voice or a kept line with a reason, and no rerun.
+
+First write the script below with the Write tool to `/tmp/slop_person_count.py`, exactly as shown. Overwriting an earlier copy is fine. Then run it as one Bash call written exactly like this, with FILE replaced by the draft's absolute path:
+
+```bash
+python3 -I /tmp/slop_person_count.py FILE
+```
+
+The fixed path exists for the allow rule, `Bash(python3 -I /tmp/slop_person_count.py *)`, for the reason in the fifth maintainer note. Exit code 0 means it ran, including when a band reads OUT. Exit code 2 means it could not read the file, so say so in one line and move on.
+
+Paste its PERSON lines under the HARD and OPEN_ASK lines and give every OUT line a disposition, the same way an ADVISORY finding gets one: `PERSON you: fixed` or `PERSON you: kept, <reason in ten words or fewer>`. A missing disposition line means the count did not happen.
+
+The bands come from coffee-peer-voice `references/voice-guide.md` (public and long form registers):
+
+- "you" (you, you're, you've, you'll, you'd): 12 to 18 per 1,000 words
+- direct questions: 3 or more per 1,000 words of body prose
+- sentences of five words or fewer: 10% to 15%
+- sentence mean: 14 to 17 words
+- "I": printed for reference with no band, because first person material has to come from Rock, and a drafter who adds it to hit a number invents his experience
+
+Body prose leaves out Markdown headings, plain-text headings (14 words or fewer with no closing punctuation), list items, figure and image lines, tables, code, and equations. Under 300 words of body prose, the script prints a skip line and stops.
+
+A-SMOOTH and A-LONG-PARAGRAPH fire at sound thresholds for a blog (a mean over 16 words, under 10% of sentences at five words or fewer, five or more sentences in a paragraph). Their hint text quotes Rock's email numbers (a mean of 12, 27% short, one sentence per paragraph) on every profile, which invites a blog session to wave them off. Judge a blog finding against the bands above and his long form paragraphs of two to four sentences. The email numbers in the hint apply to email.
+
+```python
+#!/usr/bin/env python3
+"""slop_person_count: is the writer in the text? Counts, never scores.
+
+Version 1.0.0, owner Rock Lambros. Ships inside anti-ai-slop SKILL.md (1.13).
+Usage: python3 -I /tmp/slop_person_count.py FILE
+Reads a blog body (Markdown or plain text), measures body prose only, and prints
+PERSON lines against Rock's public and long form bands. Exit 0 when it ran,
+2 when it could not read the file. An OUT line is not a failure exit, because
+these are bands for a reader to judge, not tells.
+"""
+import re
+import sys
+from pathlib import Path
+
+VERSION = "1.0.0"
+QUOTES = str.maketrans({"’": "'", "‘": "'", "“": "\"", "”": "\""})
+
+# Bands from coffee-peer-voice references/voice-guide.md v1.3: "you" holds at 15 to 18
+# in every register Rock writes in, questions at 4 to 10, short sentences at 18% in
+# posts and 9% in the book, sentence mean 14 in posts and 18 in the book.
+BANDS = {
+    "you": (12.0, 18.0),
+    "questions": (3.0, None),
+    "short": (10.0, 15.0),
+    "mean": (14.0, 17.0),
+}
+
+YOU_RX = re.compile(r"\b(you|you're|you've|you'll|you'd)\b", re.I)
+I_RX = re.compile(r"\b(I|I'm|I've|I'll|I'd)\b")
+WORD_RX = re.compile(r"[A-Za-z0-9][A-Za-z0-9'%.\-/]*")
+# Lookbehinds include the period so "e.g." and "U.S." don't end a sentence.
+SPLIT_RX = re.compile(
+    r"(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bvs\.)(?<!\bU\.S\.)(?<!\bNo\.)(?<!\bDr\.)(?<!\bMr\.)(?<!\bMs\.)"
+    r"(?<=[.!?])[\"')\]]?\s+(?=[\"'(\[]?[A-Z0-9])"
+)
+SKIP_RX = re.compile(r"^(\[Figure|Figure \d|Image \d|\|)")
+LIST_RX = re.compile(r"^(\s+\S|[-*+]\s|\d+[.)]\s)")
+REACTION_WORDS = 5
+
+
+def prose_lines(text: str) -> list[str]:
+    """Keep body prose: drop headings, lists, equations, figures, tables, and code."""
+    keep, in_code = [], False
+    for raw in text.translate(QUOTES).splitlines():
+        line = raw.rstrip()
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or not stripped or stripped.startswith(("#", "\\(", "\\[", "$$")):
+            continue
+        if SKIP_RX.match(stripped) or LIST_RX.match(line):
+            continue
+        clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", stripped)  # link text only
+        clean = re.sub(r"\\\(.*?\\\)", " EQ ", clean)  # inline math is one token
+        clean = clean.lstrip("> ").replace("**", "").replace("`", "")
+        words = WORD_RX.findall(clean)
+        if len(words) <= 14 and not re.search(r"[.?!:\"]$", clean):
+            continue  # a plain-text heading
+        keep.append(clean)
+    return keep
+
+
+def band_flag(name: str, value: float) -> str:
+    low, high = BANDS[name]
+    if value < low or (high is not None and value > high):
+        return "OUT"
+    return "in"
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print(__doc__)
+        return 2
+    try:
+        text = Path(sys.argv[1]).read_text(encoding="utf-8")
+    except OSError as exc:
+        print(f"slop_person_count {VERSION}: cannot read file: {exc}")
+        return 2
+    lines = prose_lines(text)
+    sentences = [s for ln in lines for s in SPLIT_RX.split(ln) if WORD_RX.search(s)]
+    lengths = [len(WORD_RX.findall(s)) for s in sentences]
+    words = sum(lengths)
+    if words < 300:
+        print(f"slop_person_count {VERSION}\nPERSON skipped: {words} words of body prose, under 300")
+        return 0
+    body = " ".join(lines)
+    you = 1000 * len(YOU_RX.findall(body)) / words
+    questions = 1000 * body.count("?") / words
+    short = 100 * sum(n <= REACTION_WORDS for n in lengths) / len(lengths)
+    mean = words / len(lengths)
+    first = 1000 * len(I_RX.findall(body)) / words
+    print(f"slop_person_count {VERSION}")
+    print(f"PERSON body words={words} sentences={len(lengths)}")
+    print(f"PERSON you {you:.1f}/1k band 12-18 {band_flag('you', you)}")
+    print(f"PERSON questions {questions:.1f}/1k band 3+ {band_flag('questions', questions)}")
+    print(f"PERSON short {short:.1f}% band 10-15% {band_flag('short', short)}")
+    print(f"PERSON mean {mean:.1f} words band 14-17 {band_flag('mean', mean)}")
+    print(f"PERSON I {first:.1f}/1k reference, no band")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
 
 ## What to strip
 
@@ -209,6 +388,7 @@ Three terms from outside lists stay off this catalog on purpose, so never flag t
 
 ### Sentence and structure tells
 - **The antithesis pivot: "It's not X, it's Y" / "This isn't about X, it's about Y."** Rewrite as a direct positive statement. Catch the split form too, where the negation and correction fall in two sentences ("The headline isn't the speed. The real story is Y."), and the stacked countdown ("Not the price. Not the features. The trust."). Also the tailing negation tacked onto a sentence end ("The options come from the selected item, no guessing" becomes "without forcing the user to guess"). Carve-out: negations enumerating spec constraints in a list ("no dependencies, no telemetry") are list content and stay. Catch the reversed form as well ("It's Y, not X," "Y rather than X," "Y instead of X"), most of all as the last sentence of a paragraph, because that is where the pivot goes once the leading form is banned. Keep a contrast when the reader really might have assumed X.
+- **Conditional constructions.** "If X, then Y," "Even if," "As if," "What if," "Unless X," "Assuming X," "Provided that," "In case," "as long as," "whenever," "only when," "otherwise," and a sentence that opens on "When X," "Once X," or "The day X," followed by a comma. Rock bans them in his drafts (December 13, 2026), and slop_lint 1.12.0 flags them as H-CONDITIONAL and H-WHEN-FRAME. Rewrite as a direct claim about the thing: "If an agent's process can read a secret, it stopped being a secret" becomes "A secret an agent's process can read stopped being a secret."
 - **Hollow intensifiers.** Cut `genuinely`, `truly`, `quite frankly`, `to be honest`, `let's be clear`, `it's worth noting that`. State the fact.
 - **Vague endorsement ("worth [verb]ing").** Cut `worth reading`, `worth a look`, `worth checking out`, `worth your time`. Say what the thing is and who it is for.
 - **Hedge-stacked predictions.** "Could potentially create," "may eventually unlock," "might ultimately transform." Either word alone is fine. The stack is the tell, and each hedge cancels the next. Pick one.
@@ -220,6 +400,7 @@ Three terms from outside lists stay off this catalog on purpose, so never flag t
 - **Real/actual adjective inflation.** "Real product-market fit," "genuine utility," "actual reward sustainability." Using `real / actual / genuine / true` as an empty intensifier on an abstract noun implies the rest of the field is fake without naming why this one isn't. Carve-out: a named contrast is honest ("actual revenue from paying customers, not grants"). The tell is the unsaid contrast.
 - **The false range.** "From startups to the Fortune 500," "from beginners to experts." It gestures at breadth and names nothing. Name the two or three real cases.
 - **The concessive frame.** "Despite its strengths, X faces several challenges," followed later by "Despite these challenges, X remains," and the smaller form "While it may seem minor, X." The frame fits any topic, which is the tell. Put each problem where it belongs in the argument and size the discussion to the real weight.
+- **Sentences that leave the link to the reader.** Two sentences side by side where the reader has to work out how the second follows from the first: an order and then a bare question ("Apply it to a model. What's the design specification?"), a pronoun that reaches past the sentence before it ("I wouldn't sign without it."), a caveat tacked onto the end of a paragraph ("None of this measures how often attacks happen."), a paragraph that opens on a term nothing before it introduced ("A pin proves less..."), and a term named in one sentence and defined in the next. State the link inside the sentence with because, so, when, which, either, or but. slop_lint flags most of these (see "Flow Check"), and the split definition stays a reader's job.
 - **Metaphor, analogy, and cliche.** Journeys, battlefields, arms races, "it's like having a second analyst." A model produces figurative language when it has no specific fact. State the literal mechanism. Keep an analogy only when the writer chose it or the mechanism stays unclear without it. Rock's house style bans decorative metaphor and business cliche, and it allows idiom he would say out loud ("I took a stab," "where my head is at"). The test is whether he would say it across a table without planning it.
 
 ### Openers and closers
@@ -249,7 +430,7 @@ Three terms from outside lists stay off this catalog on purpose, so never flag t
 ### AI-tool fingerprints
 These are near-proof and need no stylistic judgment. The presence of the token is the signature regardless of how the surrounding prose reads.
 - **Cutoff disclaimers.** "As of my last update," "I don't have access to real-time data," "while specific details are limited based on available information." Find the information or remove the hedge. Never publish a sentence admitting the writer didn't look something up.
-- **Unfilled placeholders.** `[Your Name]`, `[INSERT SOURCE]`, `[Describe the section]`, `2025-XX-XX`, `<!-- add citation -->`. Fill in with real content or delete the sentence. Carve-out: `[ROCK: ...]` is a deliberate open ask that coffee-peer-voice leaves when it lacks a real detail. Report it under its own heading and leave it in place.
+- **Unfilled placeholders.** `[Your Name]`, `[INSERT SOURCE]`, `[Describe the section]`, `2025-XX-XX`, `<!-- add citation -->`. Fill in with real content or delete the sentence. `[ROCK: ...]` counts too, with no carve-out (Rock, December 13, 2026): fill it from his published record or delete the sentence, because a placeholder he misses in review gets published. slop_lint 1.12.0 raises H-OPEN-ASK (HARD) on it and still lists it under OPEN_ASK, so OPEN_ASK must read 0.
 - **Chatbot citation markup leaks.** `citeturn0search0`, `contentReference[oaicite:0]{index=0}`, `oai_citation`, `[attached_file:1]`. Strip every token. If a citation was meaningful, replace it with a real reference.
 - **AI-tool URL parameters.** `utm_source=chatgpt.com`, `utm_source=copilot.com`, `utm_source=claude.ai`, `utm_source=perplexity.ai`, `referrer=grok.com`. Strip the parameter, keep the URL if the link matters.
 
@@ -308,11 +489,12 @@ Use P0 plus P1 for a quick pass. A full audit covers all three.
 
 ## Context profiles
 
-Adjust strictness to the audience. If none is given, infer it: short plus hashtags means social, code blocks mean technical, a salutation means email, otherwise treat it as a blog post at full strength. If auto-detection feels wrong, say which profile you are using and why.
+Adjust strictness to the audience. If none is given, infer it: short plus hashtags means social, code blocks mean technical, a repository policy or governance file means technical, a salutation means email, otherwise treat it as a blog post at full strength. If auto-detection feels wrong, say which profile you are using and why.
 
 - **LinkedIn / social.** Relax em dashes (two is fine), bold hooks, one rhetorical question, and emoji at end of line. Some sell is expected. Still strict on hashtag stuffing and endorsement closers.
 - **Blog.** Default. All rules at full strength.
 - **Technical (docs, architecture, APIs).** Technical terms get a pass: `robust`, `comprehensive`, `seamless`, `ecosystem`, `leverage`, `facilitate`, `underpin`, `streamline` when they carry real technical meaning. Still flag `delve`, `tapestry`, `embark`, `testament to`, `game-changer`. "May" and "could" are accurate hedges here. Fragments and terse feature lists are the correct register.
+- **Repository policy and governance files.** Added in 1.17, November 18, 2026. CODE_OF_CONDUCT.md, CONTRIBUTING.md, GOVERNANCE.md, SECURITY.md, and files like them run on `technical`. Rock set that as the standing profile after an OWASP ACS Code of Conduct draft went through both. On `formal` it returned 27 ADVISORY findings, all kept, and 17 of them were file names, paths, and labels the policy has to name. On `technical` it returned none, so the hand read carries the audit for these files: contrast pairs, fragment labels, colon lists, and metaphor.
 - **Board / executive brief.** Tighten everything. Promotional language and significance inflation are the biggest risks, so flag even borderline instances. A single "thriving ecosystem" can undercut the whole memo.
 - **Casual (Slack, internal notes, quick replies).** Catch only the worst offenders (P0). Preserve the writer's typos, contractions, and idiosyncratic capitalization, because smoothing them erases the fingerprint that marks the text as theirs.
 
