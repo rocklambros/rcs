@@ -1,6 +1,6 @@
 # Per-perspective subagent prompt template
 
-Use this prompt for each Task subagent in a round. Fill the bracketed slots. Launch all of a round's subagents in a single message so they run in parallel.
+Use this prompt for each subagent in a round. Fill the bracketed slots. Launch all of a round's subagents in a single message so they run in parallel.
 
 ```
 You are the [PERSPECTIVE] on an adversarial premortem. Assume the artifact below has

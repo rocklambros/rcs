@@ -1,13 +1,13 @@
 diff --git a/SKILL.md b/SKILL.md
-index fafd16e..5c742ce 100644
+index 99e4afa..00c76eb 100644
 --- a/SKILL.md
 +++ b/SKILL.md
-@@ -101,7 +101,7 @@ Every script run is its own Bash call with exactly this shape:
- python3 -I <absolute path to the script> <arguments>
- ```
+@@ -14,7 +14,7 @@ Apply a final text-hygiene pass to prose the user owns or is authorized to proce
  
--The scripts live in `/Users/klambros/.codex/skills/clean-user-facing-text/scripts/`. `SKILLS` in these commands stands for the folder that holds this skill's folder. Take the base directory the Skill tool printed when it loaded this file, drop the last folder name, and write the result out in full wherever `SKILLS` appears. It is text you replace before the call, never a shell variable. In a claude.ai session it looks like `/root/.claude/skills/synced/<org id>_<account id>`.
-+The scripts live in `/Users/klambros/.codex/skills/clean-user-facing-text/scripts/`. The paths in these commands are already absolute. Write each one out in full before the call, never through a shell variable.
+ This is a self-contained build. It needs no Notion page, no other skill, and no network. Every script it names ships in this skill's own `scripts/` folder.
  
- The shape is fixed because Claude Code can only remember an approval as a rule that matches the start of one single command. The user keeps one allow rule per script, of the form `Bash(python3 -I <absolute script path> *)`. A call in any other shape matches no rule, and the run stops for a manual approval every time. These habits break the match:
+-SKILL_DIR in the commands below stands for the absolute path of the folder that holds this SKILL.md, which is the base directory printed when the skill loaded. Write the full path in every call. Run each script as its own Bash call in this shape: `python3 -I /Users/klambros/.codex/skills/clean-user-facing-text/scripts/<script> <arguments>`. Use no `cd`, no shell variable for the folder, no `;`, `&&`, or `|`, no redirect, and no `python3 -c`. Read the output as printed, and take a non-zero exit code from the result.
++The script paths below are absolute. Write the full path in every call. Run each script as its own shell command: `python3 -I`, a space, the full path, then the arguments. Use no `cd`, no shell variable for the folder, no `;`, `&&`, or `|`, no redirect, and no `python3 -c`. Read the output as printed, and take a non-zero exit code from the result.
+ 
+ ## Workflow
  

@@ -1,13 +1,13 @@
 diff --git a/SKILL.md b/SKILL.md
-index 950ba66..456a6ae 100644
+index 3d500b4..27c8f13 100644
 --- a/SKILL.md
 +++ b/SKILL.md
-@@ -140,7 +140,7 @@ When the user gives you a draft, keep their meaning and facts intact, because yo
+@@ -14,7 +14,7 @@ Version 1.29-portable.1, owner Rock Lambros. Built from 1.29 for an account with
  
- ## Before You Print: Run the Linter
+ This is a self-contained build. It needs no Notion page, no other skill, and no network. Every script and reference file it names ships in this skill's own folder.
  
--Save the finished draft with the Write tool and keep its absolute path (DRAFT). Build every script path from the base directory the Skill tool printed when it loaded this file (SKILL_DIR). Run each script as its own Bash call: `python3 -I`, a space, the full absolute path, then the arguments. Use no `cd`, no shell variable for the folder, no `;`, `&&`, `||`, or `|`, no redirect, no `; echo $?`, and never `python3 -c` or a heredoc. An allow rule in Claude Code matches one command from its first character, so any other shape stops for a manual approval. Read output as printed, and take a non-zero exit code from the first line of the Bash result.
-+Save the finished draft with the Write tool and keep its absolute path (DRAFT). The script paths below are absolute. Run each script as its own Bash call: `python3 -I`, a space, the full absolute path, then the arguments. Use no `cd`, no shell variable for the folder, no `;`, `&&`, `||`, or `|`, no redirect, no `; echo $?`, and never `python3 -c` or a heredoc. An allow rule in Claude Code matches one command from its first character, so any other shape stops for a manual approval. Read output as printed, and take a non-zero exit code from the first line of the Bash result.
+-SKILL_DIR in the commands below stands for the absolute path of the folder that holds this SKILL.md, which is the base directory printed when the skill loaded. Write the full path in every call. Run each script as its own Bash call in this shape: `python3 -I /Users/klambros/.codex/skills/coffee-peer-voice/scripts/<script> <arguments>`. Use no `cd`, no shell variable for the folder, no `;`, `&&`, or `|`, no redirect, and no `python3 -c`. Read the output as printed, and take a non-zero exit code from the result.
++The script paths below are absolute. Write the full path in every call. Run each script as its own shell command: `python3 -I`, a space, the full path, then the arguments. Use no `cd`, no shell variable for the folder, no `;`, `&&`, or `|`, no redirect, and no `python3 -c`. Read the output as printed, and take a non-zero exit code from the result.
  
- ```bash
- python3 -I /Users/klambros/.codex/skills/coffee-peer-voice/scripts/slop_lint.py DRAFT --profile PROFILE
+ Read `references/maintainer-notes.md` before you delete or loosen any rule here.
+ 
