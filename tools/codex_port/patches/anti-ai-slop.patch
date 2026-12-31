@@ -1,13 +1,13 @@
 diff --git a/SKILL.md b/SKILL.md
-index c660ee8..04a9147 100644
+index 9a4a847..70d537d 100644
 --- a/SKILL.md
 +++ b/SKILL.md
-@@ -38,7 +38,7 @@ A hit is evidence that still needs a reader. These patterns also show up in huma
+@@ -18,7 +18,7 @@ Version 1.21-portable.1, owner Rock Lambros. Built from 1.21 for an account with
  
- ## Run The Linter First
+ This is a self-contained build. It needs no Notion page, no other skill, and no network. Every script it names ships in this skill's own `scripts/` folder.
  
--When code execution is available, run the bundled script before you read the text yourself, in every mode. Build the path from the base directory the Skill tool printed when it loaded this file, then make one Bash call written exactly like this, with SKILL_DIR, FILE, and PROFILE filled in:
-+When code execution is available, run the bundled script before you read the text yourself, in every mode. The script path below is absolute. Make one Bash call written exactly like this, with FILE and PROFILE filled in:
+-SKILL_DIR in the commands below stands for the absolute path of the folder that holds this SKILL.md, which is the base directory printed when the skill loaded. Write the full path in every call. Run each script as its own Bash call in this shape: `python3 -I /Users/klambros/.codex/skills/anti-ai-slop/scripts/<script> <arguments>`. Use no `cd`, no shell variable for the folder, no `;`, `&&`, or `|`, no redirect, and no `python3 -c`. Read the output as printed, and take a non-zero exit code from the result.
++The script paths below are absolute. Write the full path in every call. Run each script as its own shell command: `python3 -I`, a space, the full path, then the arguments. Use no `cd`, no shell variable for the folder, no `;`, `&&`, or `|`, no redirect, and no `python3 -c`. Read the output as printed, and take a non-zero exit code from the result.
  
- ```bash
- python3 -I /Users/klambros/.codex/skills/anti-ai-slop/scripts/slop_lint.py FILE --profile PROFILE
+ ## Proof of Read
+ 

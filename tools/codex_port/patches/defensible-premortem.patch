@@ -1,0 +1,13 @@
+diff --git a/SKILL.md b/SKILL.md
+index 7e6d603..5e515c6 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -16,7 +16,7 @@ Version 1.2-portable.1, owner Rock Lambros. Built from 1.2 for an account with n
+ 
+ This is a self-contained build. It needs no Notion page, no other skill, and no network for its scripts. Source checks still need web search or fetch. Every script it names ships in this skill's own `scripts/` folder.
+ 
+-SKILL_DIR in the commands below stands for the absolute path of the folder that holds this SKILL.md, which is the base directory printed when the skill loaded. Write the full path in every call. Run each script as its own Bash call in this shape: `python3 -I /Users/klambros/.codex/skills/defensible-premortem/scripts/<script> <arguments>`. Use no `cd`, no shell variable for the folder, no `;`, `&&`, or `|`, no redirect, and no `python3 -c`. Read the output as printed, and take a non-zero exit code from the result.
++The script paths below are absolute. Write the full path in every call. Run each script as its own shell command: `python3 -I`, a space, the full path, then the arguments. Use no `cd`, no shell variable for the folder, no `;`, `&&`, or `|`, no redirect, and no `python3 -c`. Read the output as printed, and take a non-zero exit code from the result.
+ 
+ ## Rules Not To Loosen
+ 

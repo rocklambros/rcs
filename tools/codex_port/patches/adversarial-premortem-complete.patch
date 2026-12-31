@@ -24,13 +24,13 @@ index 4a6dad3..16443e8 100644
  
  The session is the orchestrator. Each perspective gets its own subagent with a clean context window so it reads the artifacts independently and its deep reading never pollutes the orchestrator context. The orchestrator collects findings, runs the cross-attack, and sets the final confidence.
  
--- Spawn each perspective as a subagent (the Task tool in Claude Code).
+-- Spawn each perspective as a subagent (the Agent tool in Claude Code).
 -- Launch all of a round's subagents in a single message so they run in parallel. Sequential spawning makes the premortem far slower.
 +- Spawn each perspective as a subagent with `spawn_agent`.
 +- Issue all of a round's `spawn_agent` calls before the first `wait_agent` so they run in parallel. Sequential spawning makes the premortem far slower.
- - Subagents cannot spawn their own subagents. The cross-attack and confidence updating happen in the orchestrator context.
+ - Subagents do not see each other's findings. The cross-attack and confidence updating happen in the orchestrator context.
 -- Up to 10 subagents run concurrently; six perspectives per round fits inside that limit.
--- If the Task tool is unavailable (for example, running outside Claude Code), fall back to running each perspective as a separate, clearly labeled analytical pass in one context, in sequence. The structure and output format do not change.
+-- If the Agent tool is unavailable (for example, running outside Claude Code), fall back to running each perspective as a separate, clearly labeled analytical pass in one context, in sequence. The structure and output format do not change.
 +- Concurrency is capped by `[agents] max_threads` in `~/.codex/config.toml`. Six perspectives per round needs a cap of at least six, otherwise batch the round.
 +- If `spawn_agent` is unavailable (Codex `multi_agent` feature off), fall back to running each perspective as a separate, clearly labeled analytical pass in one context, in sequence. The structure and output format do not change.
  
@@ -49,7 +49,7 @@ index 4a6dad3..16443e8 100644
  
  ## References
  
--- `reference/subagent-prompt-template.md` — the per-perspective Task subagent prompt template
+-- `reference/subagent-prompt-template.md` — the per-perspective subagent prompt template
 +- `reference/subagent-prompt-template.md` — the per-perspective `spawn_agent` subagent prompt template
  - `reference/round-report-format.md` — the per-round and final output templates
  - `reference/confidence-and-drop-rule.md` — confidence bands, calibration penalties, the drop rule, the tail-risk carve-out
@@ -61,7 +61,7 @@ index ce63e93..19062a4 100644
 @@ -1,6 +1,6 @@
  # Per-perspective subagent prompt template
  
--Use this prompt for each Task subagent in a round. Fill the bracketed slots. Launch all of a round's subagents in a single message so they run in parallel.
+-Use this prompt for each subagent in a round. Fill the bracketed slots. Launch all of a round's subagents in a single message so they run in parallel.
 +Use this prompt for each `spawn_agent` subagent in a round. Fill the bracketed slots. Issue all of a round's `spawn_agent` calls before the first `wait_agent` so they run in parallel.
  
  ```

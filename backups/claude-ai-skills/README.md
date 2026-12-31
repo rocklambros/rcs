@@ -1,10 +1,10 @@
 # Claude.ai Skill Backups
 
-Version 1.3, owner Rock Lambros. All three skills refreshed from the account on December 13, 2026. Earlier snapshots were taken November 6 (coffee-peer-voice) and November 10 (anti-ai-slop and clean-user-facing-text).
+Version 1.4, owner Rock Lambros. All three skills refreshed from the account on December 13, 2026. On December 31, 2026, coffee-peer-voice moved to 1.29 from the Claude Code copy. Earlier snapshots were taken November 6 (coffee-peer-voice) and November 10 (anti-ai-slop and clean-user-facing-text).
 
-This folder holds copies of three skills from Rock's claude.ai account: `anti-ai-slop` (frontmatter 1.19.0, slop_lint 1.12.0, slop_pass 1.0.0), `clean-user-facing-text` (no version field on the account, includes the November 10 paired-mode paragraph), and `coffee-peer-voice` (1.28). The copies are a backup. They are not part of the RCS catalog, they skip the Layer-3 contract on purpose, and the install loop in the root README never links them, because it only reads `skills/*/*/`. CI ignores them too, since every workflow filters on `skills/**`.
+This folder holds copies of three skills from Rock's claude.ai account: `anti-ai-slop` (frontmatter 1.19.0, slop_lint 1.12.0, slop_pass 1.0.0), `clean-user-facing-text` (no version field on the account, includes the November 10 paired-mode paragraph), and `coffee-peer-voice` (1.29). The copies are a backup. They are not part of the RCS catalog, they skip the Layer-3 contract on purpose, and the install loop in the root README never links them, because it only reads `skills/*/*/`. CI ignores them too, since every workflow filters on `skills/**`.
 
-All three folders match the account byte for byte as a Claude session synced them at 6:28 PM Mountain on December 13, 2026, apart from the upstream LICENSE and the missing voice-samples.md described below. That sync happened when the session started, so an upload made after that time isn't in this snapshot.
+The 1.29 text of coffee-peer-voice comes from `~/.claude/skills/coffee-peer-voice`, dated December 19, 2026. The skill requires that copy and the account copy to stay identical, but the account copy was not checked for this refresh. The other two folders match the account byte for byte as a Claude session synced them at 6:28 PM Mountain on December 13, 2026, apart from the upstream LICENSE and the missing voice-samples.md described below. That sync happened when the session started, so an upload made after that time isn't in this snapshot.
 
 `SHA256SUMS` lists the hash of every file in this folder. Run `shasum -a 256 -c SHA256SUMS` from this folder to confirm nothing has drifted since.
 

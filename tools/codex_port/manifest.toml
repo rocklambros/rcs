@@ -22,38 +22,39 @@ Claude-Zenity = "~/Library/Application Support/Claude-Zenity/local-agent-mode-se
 # inline every reference so they work without the Notion connector.
 
 [skills.anti-ai-slop]
-source = { kind = "zip", path = "~/Library/CloudStorage/OneDrive-RockCyber/Templates/Prompts/anti-ai-slop-portable.zip" }
+source = { kind = "zip", path = "~/Library/CloudStorage/OneDrive-RockCyber/Templates/Prompts/Portable/anti-ai-slop.zip" }
 display_name = "Anti AI Slop"
 short_description = "Audit text for machine-writing tells and strip them"
 default_prompt = "Use $anti-ai-slop to audit this text for AI tells and strip them."
 path_tokens = true
 
 [skills.coffee-peer-voice]
-source = { kind = "zip", path = "~/Library/CloudStorage/OneDrive-RockCyber/Templates/Prompts/coffee-peer-voice-portable.zip" }
+source = { kind = "zip", path = "~/Library/CloudStorage/OneDrive-RockCyber/Templates/Prompts/Portable/coffee-peer-voice.zip" }
 display_name = "Coffee Peer Voice"
 short_description = "Rewrite prose in a warm, human, peer-to-peer voice"
 default_prompt = "Use $coffee-peer-voice to rewrite this draft so it sounds like a real person."
 path_tokens = true
 
-# Zenity profile on purpose: the rockcyber copy hardcodes claude.ai sandbox
-# paths, the Zenity standalone edition uses the SKILLS placeholder.
+# Portable build on purpose: the account copy hardcodes claude.ai sandbox
+# paths, the portable build uses the SKILL_DIR placeholder.
 [skills.clean-user-facing-text]
-source = { kind = "claude_ai", profile = "Claude-Zenity" }
+source = { kind = "zip", path = "~/Library/CloudStorage/OneDrive-RockCyber/Templates/Prompts/Portable/clean-user-facing-text.zip" }
 display_name = "Clean User-Facing Text"
 short_description = "Audit hidden Unicode and finalize prose for readers"
 default_prompt = "Use $clean-user-facing-text to audit and finalize this text before it ships."
 path_tokens = true
 
-# Zenity profile on purpose: the rockcyber copy has an unquoted description
-# with a colon that no YAML parser accepts, the Zenity copy quotes it.
+# Portable build on purpose: it is the newest edition, and its description
+# parses as YAML, which the rockcyber account copy did not.
 [skills.defensible-premortem]
-source = { kind = "claude_ai", profile = "Claude-Zenity" }
+source = { kind = "zip", path = "~/Library/CloudStorage/OneDrive-RockCyber/Templates/Prompts/Portable/defensible-premortem.zip" }
 display_name = "Defensible Premortem"
 short_description = "Verify claims against sources and stress-test the answer"
 default_prompt = "Use $defensible-premortem to verify this answer and tell me whether it can be defended."
+path_tokens = true
 
 [skills.adversarial-premortem]
-source = { kind = "claude_ai", profile = "Claude" }
+source = { kind = "claude_ai", profile = "Claude-Zenity" }
 display_name = "Adversarial Premortem"
 short_description = "Multi-agent premortem with calibrated failure modes"
 default_prompt = "Use $adversarial-premortem to red-team this design and rank what breaks."

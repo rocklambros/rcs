@@ -10,7 +10,7 @@ description: >
   agentic, MLOps, or security-sensitive artifacts where one reviewer's depth is not enough and the
   cost of being wrong is high. For a single-session multi-round premortem without subagents, use
   adversarial-premortem-single.
-version: 0.1.0
+version: 0.1.1
 status: shipped
 track: workflow
 audience: [security-eng, ai-security, ml-engineer, data-scientist, skill-author]
@@ -18,7 +18,7 @@ evidence:
   - ATACE
   - incident-rank-validation
   - TRACT
-last-updated: 2026-06-17
+last-updated: 2026-12-31
 ---
 
 # Adversarial Premortem (Multi-Subagent)
@@ -83,11 +83,11 @@ Adversarial premortem progress:
 
 The session is the orchestrator. Each perspective gets its own subagent with a clean context window so it reads the artifacts independently and its deep reading never pollutes the orchestrator context. The orchestrator collects findings, runs the cross-attack, and sets the final confidence.
 
-- Spawn each perspective as a subagent (the Task tool in Claude Code).
+- Spawn each perspective as a subagent (the Agent tool in Claude Code).
 - Launch all of a round's subagents in a single message so they run in parallel. Sequential spawning makes the premortem far slower.
-- Subagents cannot spawn their own subagents. The cross-attack and confidence updating happen in the orchestrator context.
+- Subagents do not see each other's findings. The cross-attack and confidence updating happen in the orchestrator context.
 - Up to 10 subagents run concurrently; six perspectives per round fits inside that limit.
-- If the Task tool is unavailable (for example, running outside Claude Code), fall back to running each perspective as a separate, clearly labeled analytical pass in one context, in sequence. The structure and output format do not change.
+- If the Agent tool is unavailable (for example, running outside Claude Code), fall back to running each perspective as a separate, clearly labeled analytical pass in one context, in sequence. The structure and output format do not change.
 
 ### Step A: Inventory, then delegate
 
@@ -150,7 +150,7 @@ A markdown report labeled with the artifact under review, its commit or version 
 
 ## References
 
-- `reference/subagent-prompt-template.md` — the per-perspective Task subagent prompt template
+- `reference/subagent-prompt-template.md` — the per-perspective subagent prompt template
 - `reference/round-report-format.md` — the per-round and final output templates
 - `reference/confidence-and-drop-rule.md` — confidence bands, calibration penalties, the drop rule, the tail-risk carve-out
 - [Klein 2007, *Performing a Project Premortem*, Harvard Business Review](https://hbr.org/2007/09/performing-a-project-premortem) — origin of the premortem method
@@ -186,6 +186,6 @@ Output: Skill declines the multi-subagent orchestration. It explains that a prem
 ## Status & version
 
 - Status: shipped
-- Version: 0.1.0
-- Last-updated: 2026-06-17
+- Version: 0.1.1
+- Last-updated: 2026-12-31
 - Provenance: migrated from `~/.claude/skills/adversarial-premortem.skill` and reformatted to the RCS Layer-3 contract. Named `adversarial-premortem-complete` to differentiate from the single-session `adversarial-premortem-single`.

@@ -4,7 +4,14 @@ All notable changes to RCS are documented here. Per-skill changes use the skill'
 
 ## [Unreleased]
 
-_No unreleased changes. Most recent release is `v7.0.6` below._
+### Fixed
+
+- **`workflow/adversarial-premortem-complete`** (v0.1.0 → v0.1.1). Names the Agent tool instead of the retired Task tool. The old wording could send the skill to its sequential fallback even when subagents were available. Also states that subagents do not see each other's findings, which is why the cross-attack runs in the orchestrator.
+
+### Changed
+
+- **Codex port manifest.** `anti-ai-slop` (1.21), `coffee-peer-voice` (1.29), `clean-user-facing-text`, and `defensible-premortem` (1.2) now build from the current portable editions. `adversarial-premortem` reads from the profile that still holds a copy. Patches recaptured to match.
+- **Skill backups.** `coffee-peer-voice` moves to 1.29.
 
 ## [v7.0.6] — 2026-06-17
 
